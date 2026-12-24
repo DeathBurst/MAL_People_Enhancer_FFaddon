@@ -90,13 +90,17 @@ function summaryTexts(milestones) {
   );
 }
 
-test("the hardcoded set contains the 82 checked long-running entries", () => {
-  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.size, 82);
-  for (const id of [20, 21, 235, 2406, 56566]) {
+test("the hardcoded set contains the 82 TV and 9 non-TV checked entries", () => {
+  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.size, 91);
+  for (const id of [
+    20, 21, 235, 2406, 56566,
+    820, 35686, 37885, 41409, 41880, 42267, 43626, 44042, 54437
+  ]) {
     assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(id), true);
   }
-  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(999999), false);
-  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(9947), false);
+  for (const id of [999999, 9947, 41884, 35300, 36064, 42163]) {
+    assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(id), false);
+  }
 });
 
 test("extracts anime IDs only from MAL anime URLs", () => {
@@ -467,6 +471,104 @@ test("summary lines describe multiple anomalies and their longest gap", () => {
     lines[2],
     "Anomalies: 2 gaps over 1 year between consecutive roles " +
     "(longest: 24 months, Apr 2012 to Apr 2014)"
+  );
+});
+
+test("summary lines flag a CM/PV start followed by a gap over 1 year", () => {
+  for (const medium of ["CM", "PV"]) {
+    const previous = appearance({
+      dateSort: 20120401,
+      medium
+    });
+    const next = appearance({ dateSort: 20140401 });
+    const lines = summaryTexts({
+      firstRole: previous,
+      firstMainRole: null,
+      lastRole: next,
+      timeToFirstMain: null,
+      careerDuration: "2 years",
+      ongoing: false,
+      skippedEarlySupportingCount: 0,
+      careerStartUncertain: false,
+      careerGaps: [{
+        previousAppearance: previous,
+        nextAppearance: next,
+        gapMonths: 24
+      }]
+    });
+
+    assert.equal(lines.length, 4);
+    assert.equal(
+      lines[2],
+      "Anomaly: 24-month gap between Apr 2012 and Apr 2014"
+    );
+    assert.equal(
+      lines[3],
+      "Note: career start date is uncertain: the starting " +
+      "role is a CM/PV followed by a gap over 1 year."
+    );
+  }
+});
+
+test("summary lines omit the CM/PV start note without a start gap", () => {
+  const firstRole = appearance({
+    dateSort: 20120401,
+    medium: "CM"
+  });
+  const secondRole = appearance({ dateSort: 20130401 });
+  const thirdRole = appearance({ dateSort: 20160401 });
+  const noGapLines = summaryTexts({
+    firstRole,
+    firstMainRole: null,
+    lastRole: secondRole,
+    timeToFirstMain: null,
+    careerDuration: "1 year",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: []
+  });
+  const laterGapLines = summaryTexts({
+    firstRole,
+    firstMainRole: null,
+    lastRole: thirdRole,
+    timeToFirstMain: null,
+    careerDuration: "4 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: [{
+      previousAppearance: secondRole,
+      nextAppearance: thirdRole,
+      gapMonths: 36
+    }]
+  });
+  const nonSpecialMediumLines = summaryTexts({
+    firstRole: appearance({
+      dateSort: 20120401,
+      medium: "TV"
+    }),
+    firstMainRole: null,
+    lastRole: appearance({ dateSort: 20140401 }),
+    timeToFirstMain: null,
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: [{
+      previousAppearance: firstRole,
+      nextAppearance: secondRole,
+      gapMonths: 24
+    }]
+  });
+
+  assert.equal(noGapLines.length, 2);
+  assert.equal(laterGapLines.length, 3);
+  assert.doesNotMatch(laterGapLines.join("\n"), /career start date is uncertain/);
+  assert.equal(nonSpecialMediumLines.length, 3);
+  assert.doesNotMatch(
+    nonSpecialMediumLines.join("\n"),
+    /career start date is uncertain/
   );
 });
 

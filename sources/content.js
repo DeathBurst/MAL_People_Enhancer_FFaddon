@@ -736,21 +736,23 @@ function compareGroupedRoles(left, right) {
 }
 
 /*
- * The 82 current long-running includes that have staff or voice-actor
- * credits on MAL, each with a listed span over three years. Early
- * Supporting appearances in these entries can date a whole role to a
+ * Long-running entries with staff or voice-actor credits on MAL,
+ * each with a listed span over three years. Early Supporting
+ * appearances in these entries can date a whole role to a
  * franchise's start and must not set the person's career start.
- * Source: testing/long-running-includes-people.csv.
+ * Sources: testing/long-running-includes-people.csv and the
+ * selected non-TV entries from
+ * testing/long-running-non-tv-inventory.csv.
  */
 const LONG_RUNNING_SUPPORTING_START_IDS = new Set([
-  20, 21, 22, 210, 223, 235, 249, 269, 481, 482, 508, 516, 527, 813, 918,
-  966, 1093, 1199, 1293, 1425, 1564, 1565, 1604, 1735, 1744, 1960, 2076,
-  2222, 2406, 2471, 2747, 3006, 3272, 3545, 3825, 4459, 4935, 4936, 5534,
-  5834, 6119, 6149, 6277, 6509, 6702, 8123, 8213, 8336, 8687, 9070, 9768,
-  10135, 10241, 12393, 13163, 13457, 15061, 18941, 19157, 20075, 20117,
-  22221, 23539, 28087, 30151, 32353, 32956, 34129, 34566, 34572, 35372,
-  35444, 37096, 40351, 42295, 43958, 45246, 50250, 50418, 53408, 53876,
-  56566
+  20, 21, 22, 210, 223, 235, 249, 269, 481, 482, 508, 516,
+  527, 813, 820, 918, 966, 1093, 1199, 1293, 1425, 1564, 1565, 1604,
+  1735, 1744, 1960, 2076, 2222, 2406, 2471, 2747, 3006, 3272, 3545, 3825,
+  4459, 4935, 4936, 5534, 5834, 6119, 6149, 6277, 6509, 6702, 8123, 8213,
+  8336, 8687, 9070, 9768, 10135, 10241, 12393, 13163, 13457, 15061, 18941, 19157,
+  20075, 20117, 22221, 23539, 28087, 30151, 32353, 32956, 34129, 34566, 34572, 35372,
+  35444, 35686, 37096, 37885, 40351, 41409, 41880, 42267, 42295, 43626, 43958, 44042,
+  45246, 50250, 50418, 53408, 53876, 54437, 56566
 ]);
 
 
@@ -1971,6 +1973,24 @@ function buildCareerSummaryLines(milestones) {
     lines.push([
       { text: formatCareerGaps(milestones.careerGaps) }
     ]);
+
+    const firstMedium = String(
+      milestones.firstRole.medium || ""
+    ).trim().toUpperCase();
+    const firstGap = milestones.careerGaps[0];
+
+    if (
+      (firstMedium === "CM" || firstMedium === "PV") &&
+      firstGap.previousAppearance === milestones.firstRole
+    ) {
+      lines.push([
+        {
+          text:
+            "Note: career start date is uncertain: the starting " +
+            "role is a CM/PV followed by a gap over 1 year."
+        }
+      ]);
+    }
   }
 
   return lines;

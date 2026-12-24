@@ -438,6 +438,7 @@ def retry_delay_seconds(
 def fetch_mal_result(
     mal_id: int,
     limiter: RateLimiter,
+    extra_parser: Any = None,
 ) -> dict[str, Any]:
     source_url = MAL_ANIME_URL.format(mal_id=mal_id)
     last_error = ""
@@ -473,13 +474,27 @@ def fetch_mal_result(
                 charset = response_headers.get_content_charset() or "utf-8"
                 page_bytes = response.read()
             page_html = page_bytes.decode(charset, errors="replace")
-            return parse_mal_page(
+            parsed = parse_mal_page(
                 page_html=page_html,
                 mal_id=mal_id,
                 source_url=source_url,
                 final_url=final_url,
                 http_status=http_status,
             )
+            if (
+                parsed.get("fetch_status") == "ok"
+                and extra_parser is not None
+            ):
+                parsed.update(
+                    extra_parser(
+                        page_html=page_html,
+                        mal_id=mal_id,
+                        source_url=source_url,
+                        final_url=final_url,
+                        http_status=http_status,
+                    )
+                )
+            return parsed
         except urllib.error.HTTPError as error:
             status = error.code
             if status == 404:
