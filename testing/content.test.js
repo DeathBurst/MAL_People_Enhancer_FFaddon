@@ -1,0 +1,524 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const sourcePath = path.resolve(
+  __dirname,
+  "..",
+  "sources",
+  "content.js"
+);
+
+const context = {
+  console: {
+    log() {},
+    warn() {},
+    error() {}
+  },
+  document: {
+    baseURI: "https://myanimelist.net/people/1/Test",
+    querySelector() {
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    createElement(tagName) {
+      return {
+        tagName: tagName.toUpperCase(),
+        children: [],
+        replaceChildren(...nodes) {
+          this.children = nodes;
+        }
+      };
+    }
+  },
+  requestAnimationFrame() {},
+  URL
+};
+
+vm.createContext(context);
+new vm.Script(
+  fs.readFileSync(sourcePath, "utf8"),
+  { filename: sourcePath }
+).runInContext(context);
+
+const api = vm.runInContext(
+  `({
+    LONG_RUNNING_SUPPORTING_START_IDS,
+    extractMalAnimeId,
+    filterCareerStartAppearances,
+    detectCareerGaps,
+    computeCareerMilestones,
+    buildCareerSummaryLines,
+    renderCareerSummary,
+    getComparableDateSort
+  })`,
+  context
+);
+
+function appearance({
+  id = 999999,
+  dateSort,
+  roleType = "Supporting",
+  medium = "Movie",
+  sourceOrder = 0
+}) {
+  return {
+    entryTitle: `Entry ${id}`,
+    entryUrl: `https://myanimelist.net/anime/${id}/Entry`,
+    medium,
+    periodDisplay: "",
+    roleType,
+    dateSort,
+    sourceOrder
+  };
+}
+
+function lineText(line) {
+  return line.map(part => part.text).join("");
+}
+
+function summaryTexts(milestones) {
+  return Array.from(
+    api.buildCareerSummaryLines(milestones),
+    lineText
+  );
+}
+
+test("the hardcoded set contains the 82 checked long-running entries", () => {
+  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.size, 82);
+  for (const id of [20, 21, 235, 2406, 56566]) {
+    assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(id), true);
+  }
+  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(999999), false);
+  assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(9947), false);
+});
+
+test("extracts anime IDs only from MAL anime URLs", () => {
+  assert.equal(
+    api.extractMalAnimeId("https://myanimelist.net/anime/21/One_Piece"),
+    21
+  );
+  assert.equal(
+    api.extractMalAnimeId("https://myanimelist.net/anime/235?foo=bar"),
+    235
+  );
+  assert.equal(
+    api.extractMalAnimeId("https://myanimelist.net/anime/56566/"),
+    56566
+  );
+  assert.equal(
+    api.extractMalAnimeId("https://myanimelist.net/manga/21/One_Piece"),
+    null
+  );
+  assert.equal(api.extractMalAnimeId("https://example.com/anime/21"), 21);
+  assert.equal(api.extractMalAnimeId(undefined), null);
+});
+
+test("filters a leading cluster of hardcoded Supporting credits", () => {
+  const rows = [
+    appearance({ id: 21, dateSort: 19991020, roleType: "Supporting" }),
+    appearance({ id: 20, dateSort: 20021003, roleType: "Supporting" }),
+    appearance({ id: 2406, dateSort: 20041005, roleType: "Supporting" }),
+    appearance({ id: 999999, dateSort: 20200401, roleType: "Supporting" })
+  ];
+
+  const result = api.filterCareerStartAppearances(rows);
+
+  assert.equal(result.skippedCount, 3);
+  assert.deepEqual(result.reliableRows, [rows[3]]);
+  assert.equal(rows.length, 4);
+});
+
+test("only a leading prefix is filtered", () => {
+  const rows = [
+    appearance({ id: 999999, dateSort: 20000101, roleType: "Supporting" }),
+    appearance({ id: 21, dateSort: 19991020, roleType: "Supporting" }),
+    appearance({ id: 20, dateSort: 20021003, roleType: "Supporting" })
+  ];
+
+  const result = api.filterCareerStartAppearances(rows);
+
+  assert.equal(result.skippedCount, 0);
+  assert.deepEqual(result.reliableRows, rows);
+});
+
+test("hardcoded Main roles and non-hardcoded Supporting roles are not skipped", () => {
+  const hardcodedMain = appearance({
+    id: 21,
+    dateSort: 19991020,
+    roleType: "Main"
+  });
+  const otherSupporting = appearance({
+    id: 999999,
+    dateSort: 20000101,
+    roleType: "Supporting"
+  });
+
+  assert.equal(
+    api.filterCareerStartAppearances([hardcodedMain]).skippedCount,
+    0
+  );
+  assert.equal(
+    api.filterCareerStartAppearances([otherSupporting]).skippedCount,
+    0
+  );
+  assert.equal(
+    api.filterCareerStartAppearances([
+      hardcodedMain,
+      otherSupporting
+    ]).skippedCount,
+    0
+  );
+});
+
+test("filtering handles missing role types defensively", () => {
+  const row = appearance({ id: 21, dateSort: 19991020 });
+  delete row.roleType;
+
+  assert.equal(
+    api.filterCareerStartAppearances([row]).skippedCount,
+    0
+  );
+});
+
+test("computeCareerMilestones recalculates from the first reliable role", () => {
+  const earlyOnePiece = appearance({
+    id: 21,
+    dateSort: 19991020,
+    roleType: "Supporting"
+  });
+  const earlyNaruto = appearance({
+    id: 20,
+    dateSort: 20021003,
+    roleType: "Supporting"
+  });
+  const reliable = appearance({
+    id: 999999,
+    dateSort: 20110401,
+    roleType: "Supporting"
+  });
+  const firstMain = appearance({
+    id: 888888,
+    dateSort: 20120401,
+    roleType: "Main"
+  });
+
+  const milestones = api.computeCareerMilestones([
+    firstMain,
+    earlyNaruto,
+    reliable,
+    earlyOnePiece
+  ]);
+
+  assert.equal(milestones.skippedEarlySupportingCount, 2);
+  assert.equal(milestones.careerStartUncertain, false);
+  assert.equal(milestones.firstRole, reliable);
+  assert.equal(milestones.firstMainRole, firstMain);
+  assert.equal(milestones.lastRole, firstMain);
+  assert.equal(milestones.timeToFirstMain, "1 year");
+  assert.equal(milestones.careerDuration, "1 year");
+  assert.equal(milestones.ongoing, false);
+  assert.equal(milestones.careerGaps.length, 0);
+});
+
+test("computeCareerMilestones keeps an earlier hardcoded Main as the start", () => {
+  const main = appearance({
+    id: 21,
+    dateSort: 19991020,
+    roleType: "Main"
+  });
+  const laterSupporting = appearance({
+    id: 20,
+    dateSort: 20021003,
+    roleType: "Supporting"
+  });
+
+  const milestones = api.computeCareerMilestones([laterSupporting, main]);
+
+  assert.equal(milestones.firstRole, main);
+  assert.equal(milestones.firstMainRole, main);
+  assert.equal(milestones.skippedEarlySupportingCount, 0);
+  assert.equal(milestones.careerStartUncertain, false);
+  assert.equal(milestones.timeToFirstMain, "0 months");
+});
+
+test("computeCareerMilestones marks all-skipped dated credits uncertain without throwing", () => {
+  const onePiece = appearance({
+    id: 21,
+    dateSort: 19991020,
+    roleType: "Supporting"
+  });
+  const naruto = appearance({
+    id: 20,
+    dateSort: 20021003,
+    roleType: "Supporting"
+  });
+
+  const milestones = api.computeCareerMilestones([naruto, onePiece]);
+
+  assert.equal(milestones.firstRole, onePiece);
+  assert.equal(milestones.lastRole, naruto);
+  assert.equal(milestones.firstMainRole, null);
+  assert.equal(milestones.timeToFirstMain, null);
+  assert.equal(milestones.skippedEarlySupportingCount, 2);
+  assert.equal(milestones.careerStartUncertain, true);
+  assert.equal(milestones.careerDuration, "3 years");
+  assert.equal(milestones.careerGaps.length, 0);
+});
+
+test("undated rows stay excluded before filtering", () => {
+  const undated = appearance({
+    id: 21,
+    dateSort: 0,
+    roleType: "Supporting"
+  });
+  const reliable = appearance({
+    id: 999999,
+    dateSort: 20100401,
+    roleType: "Main"
+  });
+
+  const milestones = api.computeCareerMilestones([undated, reliable]);
+
+  assert.equal(milestones.firstRole, reliable);
+  assert.equal(milestones.firstMainRole, reliable);
+  assert.equal(milestones.skippedEarlySupportingCount, 0);
+});
+
+test("detectCareerGaps ignores exactly 12 months and flags longer gaps", () => {
+  const exactlyOneYear = [
+    appearance({ dateSort: 20120415 }),
+    appearance({ dateSort: 20130415 })
+  ];
+  const thirteenMonths = [
+    appearance({ dateSort: 20120415 }),
+    appearance({ dateSort: 20130515 })
+  ];
+
+  assert.equal(api.detectCareerGaps(exactlyOneYear).length, 0);
+
+  const gaps = api.detectCareerGaps(thirteenMonths);
+  assert.equal(gaps.length, 1);
+  assert.equal(gaps[0].gapMonths, 13);
+  assert.equal(gaps[0].previousAppearance, thirteenMonths[0]);
+  assert.equal(gaps[0].nextAppearance, thirteenMonths[1]);
+});
+
+test("detectCareerGaps returns no anomalies for fewer than two roles", () => {
+  assert.equal(api.detectCareerGaps([]).length, 0);
+  assert.equal(
+    api.detectCareerGaps([
+      appearance({ dateSort: 20120415 })
+    ]).length,
+    0
+  );
+});
+
+test("detectCareerGaps reports each gap and uses comparable incomplete dates", () => {
+  const rows = [
+    appearance({ dateSort: 20000100 }),
+    appearance({ dateSort: 20020100 }),
+    appearance({ dateSort: 20030100 }),
+    appearance({ dateSort: 20050400 })
+  ];
+
+  const gaps = api.detectCareerGaps(rows);
+
+  assert.deepEqual(Array.from(gaps, gap => gap.gapMonths), [24, 27]);
+});
+
+test("gaps are computed only after leading Supporting credits are filtered", () => {
+  const milestones = api.computeCareerMilestones([
+    appearance({ id: 21, dateSort: 19991020, roleType: "Supporting" }),
+    appearance({ id: 999998, dateSort: 20050401, roleType: "Supporting" }),
+    appearance({ id: 999999, dateSort: 20070401, roleType: "Supporting" })
+  ]);
+
+  assert.equal(milestones.skippedEarlySupportingCount, 1);
+  assert.equal(milestones.careerGaps.length, 1);
+  assert.equal(milestones.careerGaps[0].gapMonths, 24);
+  assert.equal(milestones.careerGaps[0].previousAppearance.entryUrl.includes("999998"), true);
+});
+
+test("summary lines stay unchanged without skips or anomalies", () => {
+  const lines = summaryTexts({
+    firstRole: appearance({ dateSort: 20120401 }),
+    firstMainRole: null,
+    lastRole: appearance({ dateSort: 20140401 }),
+    timeToFirstMain: null,
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: []
+  });
+
+  assert.deepEqual(lines, [
+    "Career: Apr 2012 to Apr 2014 (2 years)",
+    "First Main role: none"
+  ]);
+});
+
+test("summary lines include an explanatory marker after a filtered career start", () => {
+  const firstRole = appearance({ dateSort: 20120401 });
+  const lastRole = appearance({ dateSort: 20140401 });
+  const lines = api.buildCareerSummaryLines({
+    firstRole,
+    firstMainRole: firstRole,
+    lastRole,
+    timeToFirstMain: "0 months",
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 1,
+    careerStartUncertain: false,
+    careerGaps: []
+  });
+
+  assert.equal(
+    lineText(lines[0]),
+    "Career: Apr 2012* to Apr 2014 (2 years)"
+  );
+  assert.equal(lines[0][1].text, "*");
+  assert.match(lines[0][1].title, /excludes 1 earlier Supporting credit/);
+  assert.equal(lineText(lines[1]), "First Main role: Apr 2012 after 0 months");
+});
+
+test("summary lines explain an uncertain start when all dated roles are skipped", () => {
+  const lines = api.buildCareerSummaryLines({
+    firstRole: appearance({ dateSort: 19991020 }),
+    firstMainRole: null,
+    lastRole: appearance({ dateSort: 20021003 }),
+    timeToFirstMain: null,
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 2,
+    careerStartUncertain: true,
+    careerGaps: []
+  });
+
+  assert.equal(
+    lineText(lines[0]),
+    "Career: Oct 1999* to Oct 2002 (2 years)"
+  );
+  assert.match(lines[0][1].title, /Career start uncertain/);
+  assert.match(lines[0][1].title, /all 2 dated credits/);
+});
+
+test("summary lines add one anomaly line with the longest gap", () => {
+  const previous = appearance({ dateSort: 20120401 });
+  const next = appearance({ dateSort: 20140401 });
+  const lines = summaryTexts({
+    firstRole: previous,
+    firstMainRole: null,
+    lastRole: next,
+    timeToFirstMain: null,
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: [{
+      previousAppearance: previous,
+      nextAppearance: next,
+      gapMonths: 24
+    }]
+  });
+
+  assert.equal(lines.length, 3);
+  assert.equal(
+    lines[2],
+    "Anomaly: 24-month gap between Apr 2012 and Apr 2014"
+  );
+});
+
+test("summary lines describe multiple anomalies and their longest gap", () => {
+  const a = appearance({ dateSort: 20120401 });
+  const b = appearance({ dateSort: 20140401 });
+  const c = appearance({ dateSort: 20160401 });
+  const lines = summaryTexts({
+    firstRole: a,
+    firstMainRole: null,
+    lastRole: c,
+    timeToFirstMain: null,
+    careerDuration: "4 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 0,
+    careerStartUncertain: false,
+    careerGaps: [
+      {
+        previousAppearance: a,
+        nextAppearance: b,
+        gapMonths: 24
+      },
+      {
+        previousAppearance: b,
+        nextAppearance: c,
+        gapMonths: 13
+      }
+    ]
+  });
+
+  assert.equal(
+    lines[2],
+    "Anomalies: 2 gaps over 1 year between consecutive roles " +
+    "(longest: 24 months, Apr 2012 to Apr 2014)"
+  );
+});
+
+test("renderCareerSummary inserts line breaks and a titled marker span", () => {
+  const element = {
+    children: [],
+    replaceChildren(...nodes) {
+      this.children = nodes;
+    }
+  };
+  const firstRole = appearance({ dateSort: 20120401 });
+  const lastRole = appearance({ dateSort: 20140401 });
+
+  api.renderCareerSummary(element, {
+    firstRole,
+    firstMainRole: null,
+    lastRole,
+    timeToFirstMain: null,
+    careerDuration: "2 years",
+    ongoing: false,
+    skippedEarlySupportingCount: 1,
+    careerStartUncertain: false,
+    careerGaps: [{
+      previousAppearance: firstRole,
+      nextAppearance: lastRole,
+      gapMonths: 24
+    }]
+  });
+
+  assert.equal(element.children[0], "Career: Apr 2012");
+  assert.equal(element.children[1].tagName, "SPAN");
+  assert.equal(element.children[1].textContent, "*");
+  assert.match(element.children[1].title, /excludes 1 earlier Supporting credit/);
+  assert.equal(element.children[2], " to Apr 2014 (2 years)");
+  assert.equal(element.children[3].tagName, "BR");
+  assert.equal(element.children[4], "First Main role: none");
+  assert.equal(element.children[5].tagName, "BR");
+  assert.equal(
+    element.children[6],
+    "Anomaly: 24-month gap between Apr 2012 and Apr 2014"
+  );
+});
+
+test("existing chronological date interpretation is unchanged", () => {
+  assert.equal(api.getComparableDateSort(20120415), 20120415);
+  assert.equal(
+    api.getComparableDateSort(20120400, new Date(2026, 0, 1)),
+    20120401
+  );
+  assert.equal(
+    api.getComparableDateSort(20301200, new Date(2026, 0, 1)),
+    20301231
+  );
+  assert.equal(api.getComparableDateSort(0), null);
+});

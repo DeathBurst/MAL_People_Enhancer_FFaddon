@@ -735,6 +735,105 @@ function compareGroupedRoles(left, right) {
   return right.favorites - left.favorites;
 }
 
+/*
+ * The 82 current long-running includes that have staff or voice-actor
+ * credits on MAL, each with a listed span over three years. Early
+ * Supporting appearances in these entries can date a whole role to a
+ * franchise's start and must not set the person's career start.
+ * Source: testing/long-running-includes-people.csv.
+ */
+const LONG_RUNNING_SUPPORTING_START_IDS = new Set([
+  20, 21, 22, 210, 223, 235, 249, 269, 481, 482, 508, 516, 527, 813, 918,
+  966, 1093, 1199, 1293, 1425, 1564, 1565, 1604, 1735, 1744, 1960, 2076,
+  2222, 2406, 2471, 2747, 3006, 3272, 3545, 3825, 4459, 4935, 4936, 5534,
+  5834, 6119, 6149, 6277, 6509, 6702, 8123, 8213, 8336, 8687, 9070, 9768,
+  10135, 10241, 12393, 13163, 13457, 15061, 18941, 19157, 20075, 20117,
+  22221, 23539, 28087, 30151, 32353, 32956, 34129, 34566, 34572, 35372,
+  35444, 37096, 40351, 42295, 43958, 45246, 50250, 50418, 53408, 53876,
+  56566
+]);
+
+
+function extractMalAnimeId(url) {
+  if (typeof url !== "string") {
+    return null;
+  }
+
+  const match = /\/anime\/(\d+)(?:[/?#]|$)/.exec(url);
+
+  return match ? Number(match[1]) : null;
+}
+
+
+function isLongRunningSupportingAppearance(appearance) {
+  if (appearance.roleType !== "Supporting") {
+    return false;
+  }
+
+  const malId = extractMalAnimeId(appearance.entryUrl);
+
+  return (
+    malId !== null &&
+    LONG_RUNNING_SUPPORTING_START_IDS.has(malId)
+  );
+}
+
+
+function filterCareerStartAppearances(chronologicalRows) {
+  let skippedCount = 0;
+
+  while (
+    skippedCount < chronologicalRows.length &&
+    isLongRunningSupportingAppearance(
+      chronologicalRows[skippedCount]
+    )
+  ) {
+    skippedCount++;
+  }
+
+  return {
+    reliableRows: chronologicalRows.slice(skippedCount),
+    skippedCount
+  };
+}
+
+
+function detectCareerGaps(reliableRows) {
+  const gaps = [];
+
+  for (let index = 1; index < reliableRows.length; index++) {
+    const previousAppearance = reliableRows[index - 1];
+    const nextAppearance = reliableRows[index];
+
+    const previousDate = getComparableDateSort(
+      previousAppearance.dateSort
+    );
+    const nextDate = getComparableDateSort(
+      nextAppearance.dateSort
+    );
+
+    if (previousDate === null || nextDate === null) {
+      continue;
+    }
+
+    const gapMonths = calculateSpanMonths(
+      previousDate,
+      nextDate
+    );
+
+    if (gapMonths > 12) {
+      gaps.push({
+        previousAppearance,
+        nextAppearance,
+        gapMonths
+      });
+    }
+  }
+
+  return gaps;
+}
+
+
 function getComparableDateSort(
   dateSort,
   today = new Date()
@@ -1737,11 +1836,35 @@ function computeCareerMilestones(parsedRows) {
   const chronologicalRows = [...datedRows].sort(
     compareAppearancesChronologically
   );
-
-  const firstRole = chronologicalRows[0];
   const lastRole = chronologicalRows.at(-1);
 
-  const firstMainRole = chronologicalRows.find(
+  const {
+    reliableRows,
+    skippedCount
+  } = filterCareerStartAppearances(chronologicalRows);
+
+  if (reliableRows.length === 0) {
+    const firstRole = chronologicalRows[0];
+
+    return {
+      firstRole,
+      firstMainRole: null,
+      lastRole,
+      timeToFirstMain: null,
+      careerDuration: formatDuration(
+        firstRole.dateSort,
+        lastRole.dateSort
+      ),
+      ongoing: isWithinLastYear(lastRole.dateSort),
+      skippedEarlySupportingCount: skippedCount,
+      careerStartUncertain: true,
+      careerGaps: []
+    };
+  }
+
+  const firstRole = reliableRows[0];
+
+  const firstMainRole = reliableRows.find(
     appearance => appearance.roleType === "Main"
   );
 
@@ -1759,8 +1882,125 @@ function computeCareerMilestones(parsedRows) {
       firstRole.dateSort,
       lastRole.dateSort
     ),
-    ongoing: isWithinLastYear(lastRole.dateSort)
+    ongoing: isWithinLastYear(lastRole.dateSort),
+    skippedEarlySupportingCount: skippedCount,
+    careerStartUncertain: false,
+    careerGaps: detectCareerGaps(reliableRows)
   };
+}
+
+
+function formatCareerGaps(gaps) {
+  const longestGap = gaps.reduce(
+    (longest, gap) =>
+      gap.gapMonths > longest.gapMonths ? gap : longest,
+    gaps[0]
+  );
+
+  const previousText = formatAppearancePeriod(
+    longestGap.previousAppearance
+  );
+  const nextText = formatAppearancePeriod(
+    longestGap.nextAppearance
+  );
+
+  if (gaps.length === 1) {
+    return (
+      `Anomaly: ${longestGap.gapMonths}-month gap between ` +
+      `${previousText} and ${nextText}`
+    );
+  }
+
+  return (
+    `Anomalies: ${gaps.length} gaps over 1 year between ` +
+    `consecutive roles (longest: ${longestGap.gapMonths} months, ` +
+    `${previousText} to ${nextText})`
+  );
+}
+
+
+function buildCareerSummaryLines(milestones) {
+  const firstRoleText = formatAppearancePeriod(
+    milestones.firstRole
+  );
+  const lastRoleText = formatAppearancePeriod(
+    milestones.lastRole
+  );
+  const firstMainText = milestones.firstMainRole
+    ? (
+        `${formatAppearancePeriod(milestones.firstMainRole)} ` +
+        `after ${milestones.timeToFirstMain}`
+      )
+    : "none";
+
+  const startLine = [
+    { text: `Career: ${firstRoleText}` }
+  ];
+  const skippedCount =
+    milestones.skippedEarlySupportingCount || 0;
+
+  if (skippedCount > 0) {
+    const creditWord = skippedCount === 1 ? "credit" : "credits";
+    const title = milestones.careerStartUncertain
+      ? (
+          `Career start uncertain: all ${skippedCount} dated ` +
+          `${creditWord} are Supporting roles in hardcoded ` +
+          "long-running anime."
+        )
+      : (
+          `Career start excludes ${skippedCount} earlier ` +
+          `Supporting ${creditWord} in non-seasonal ` +
+          "long-running anime."
+        );
+
+    startLine.push({ text: "*", title });
+  }
+
+  startLine.push({
+    text:
+      ` to ${lastRoleText} (${milestones.careerDuration}` +
+      `${milestones.ongoing ? ", ongoing" : ""})`
+  });
+
+  const lines = [
+    startLine,
+    [{ text: `First Main role: ${firstMainText}` }]
+  ];
+
+  if (milestones.careerGaps.length > 0) {
+    lines.push([
+      { text: formatCareerGaps(milestones.careerGaps) }
+    ]);
+  }
+
+  return lines;
+}
+
+
+function renderCareerSummary(element, milestones) {
+  const nodes = [];
+
+  buildCareerSummaryLines(milestones).forEach(
+    (parts, lineIndex) => {
+      if (lineIndex > 0) {
+        nodes.push(document.createElement("br"));
+      }
+
+      for (const part of parts) {
+        if (part.title) {
+          const marker = document.createElement("span");
+          marker.className = "mal-career-start-marker";
+          marker.textContent = part.text;
+          marker.title = part.title;
+          nodes.push(marker);
+        } else {
+          nodes.push(part.text);
+        }
+      }
+    }
+  );
+
+  element.replaceChildren(...nodes);
 }
 
 function freezeInitialColumnWidths(table) {
@@ -1823,32 +2063,7 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
     const milestones = computeCareerMilestones(parsedRows);
     
     const milestoneSummary = document.createElement("p");
-    
-    const firstRoleText =
-      formatAppearancePeriod(milestones.firstRole);
-    
-    const lastRoleText =
-      formatAppearancePeriod(milestones.lastRole);
-    
-    const firstMainText = milestones.firstMainRole
-      ? (
-          `${formatAppearancePeriod(milestones.firstMainRole)} ` +
-          `after ${milestones.timeToFirstMain}`
-        )
-      : "none";
-    
-    milestoneSummary.textContent =
-      `First role: ${firstRoleText} · ` +
-      `First Main role: ${firstMainText} · ` +
-      `Last role: ${lastRoleText} · ` +
-      `Career span: ${milestones.careerDuration}` +
-      (milestones.ongoing ? " · ongoing" : "");
-	  
-	milestoneSummary.replaceChildren(
-	  `Career: ${firstRoleText} to ${lastRoleText} (${milestones.careerDuration}${(milestones.ongoing ? ", ongoing" : "")})`,
-	  document.createElement("br"),
-	  `First Main role: ${firstMainText}`,
-	  )
+    renderCareerSummary(milestoneSummary, milestones);
 
   const table = document.createElement("table");
   table.className = "mal-enhanced-table";

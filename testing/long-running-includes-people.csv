@@ -1,0 +1,160 @@
+mal_id,title_mal,episodes_effective,duration_minutes,duration_class,span_kind,span_years,aired_raw,fetch_status,http_status,character_count,va_count,staff_count,has_any_people,error,final_url
+20,Naruto,220,23,standard,exact,4.35,"Oct 3, 2002 to Feb 8, 2007",ok,200,10,10,4,True,,https://myanimelist.net/anime/20
+21,One Piece,1168,24,standard,exact,27.18,"Oct 20, 1999 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/21
+22,Tennis no Oujisama,178,22,standard,exact,3.45,"Oct 10, 2001 to Mar 23, 2005",ok,200,10,10,4,True,,https://myanimelist.net/anime/22
+210,Ranma ½,161,24,standard,exact,3.45,"Apr 15, 1989 to Sep 25, 1992",ok,200,10,10,4,True,,https://myanimelist.net/anime/210
+223,Dragon Ball,153,24,standard,exact,3.12,"Feb 26, 1986 to Apr 12, 1989",ok,200,10,8,4,True,,https://myanimelist.net/anime/223
+235,Meitantei Conan,1205,24,standard,exact,30.96,"Jan 8, 1996 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/235
+249,InuYasha,167,24,standard,exact,3.91,"Oct 16, 2000 to Sep 13, 2004",ok,200,10,10,4,True,,https://myanimelist.net/anime/249
+269,Bleach,366,24,standard,exact,7.47,"Oct 5, 2004 to Mar 27, 2012",ok,200,10,10,4,True,,https://myanimelist.net/anime/269
+481,Yu☆Gi☆Oh! Duel Monsters,224,23,standard,exact,4.45,"Apr 18, 2000 to Sep 29, 2004",ok,200,10,8,4,True,,https://myanimelist.net/anime/481
+482,Yu☆Gi☆Oh! Duel Monsters GX,180,23,standard,exact,3.47,"Oct 6, 2004 to Mar 26, 2008",ok,200,10,9,4,True,,https://myanimelist.net/anime/482
+508,Tottoko Hamtarou,296,25,standard,exact,5.73,"Jul 7, 2000 to Mar 31, 2006",ok,200,10,10,4,True,,https://myanimelist.net/anime/508
+516,Keroro Gunsou,358,23,standard,exact,7.0,"Apr 3, 2004 to Apr 4, 2011",ok,200,10,10,4,True,,https://myanimelist.net/anime/516
+527,Pokemon,276,24,standard,exact,5.62,"Apr 1, 1997 to Nov 14, 2002",ok,200,10,9,4,True,,https://myanimelist.net/anime/527
+813,Dragon Ball Z,291,24,standard,exact,6.77,"Apr 26, 1989 to Jan 31, 1996",ok,200,10,8,4,True,,https://myanimelist.net/anime/813
+918,Gintama,201,24,standard,exact,3.97,"Apr 4, 2006 to Mar 25, 2010",ok,200,10,10,4,True,,https://myanimelist.net/anime/918
+966,Crayon Shin-chan,1341,21,standard,exact,34.69,"Apr 13, 1992 to ?",ok,200,10,9,4,True,,https://myanimelist.net/anime/966
+1093,Oishinbo,136,23,standard,exact,3.41,"Oct 17, 1988 to Mar 17, 1992",ok,200,10,9,4,True,,https://myanimelist.net/anime/1093
+1199,Nintama Rantarou,2527,10,short,exact,33.7,"Apr 10, 1993 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/1199
+1293,Urusei Yatsura,195,25,standard,exact,4.43,"Oct 14, 1981 to Mar 19, 1986",ok,200,10,10,4,True,,https://myanimelist.net/anime/1293
+1425,Lupin III: Part II,155,24,standard,exact,3.01,"Oct 3, 1977 to Oct 6, 1980",ok,200,10,8,4,True,,https://myanimelist.net/anime/1425
+1564,Pokemon Advanced Generation,192,24,standard,exact,3.81,"Nov 21, 2002 to Sep 14, 2006",ok,200,10,9,4,True,,https://myanimelist.net/anime/1564
+1565,Pokemon Diamond & Pearl,191,23,standard,exact,3.95,"Sep 28, 2006 to Sep 9, 2010",ok,200,10,10,4,True,,https://myanimelist.net/anime/1565
+1604,Katekyou Hitman Reborn!,203,24,standard,exact,3.97,"Oct 7, 2006 to Sep 25, 2010",ok,200,10,10,4,True,,https://myanimelist.net/anime/1604
+1735,Naruto: Shippuuden,500,23,standard,exact,10.1,"Feb 15, 2007 to Mar 23, 2017",ok,200,10,10,4,True,,https://myanimelist.net/anime/1735
+1744,Wagamama☆Fairy Mirumo de Pon!,172,21,standard,exact,3.48,"Apr 6, 2002 to Sep 27, 2005",ok,200,10,10,4,True,,https://myanimelist.net/anime/1744
+1960,Sore Ike! Anpanman,1738,24,standard,exact,38.22,"Oct 3, 1988 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/1960
+2076,Kindaichi Shounen no Jikenbo,148,24,standard,exact,3.43,"Apr 7, 1997 to Sep 11, 2000",ok,200,10,9,4,True,,https://myanimelist.net/anime/2076
+2222,Dr. Slump: Arale-chan,243,25,standard,exact,4.87,"Apr 8, 1981 to Feb 19, 1986",ok,200,10,9,4,True,,https://myanimelist.net/anime/2222
+2406,Sazae-san,2858,24,standard,exact,57.22,"Oct 5, 1969 to ?",ok,200,10,9,4,True,,https://myanimelist.net/anime/2406
+2471,Doraemon (1979),1787,11,standard,exact,25.96,"Apr 2, 1979 to Mar 18, 2005",ok,200,10,9,4,True,,https://myanimelist.net/anime/2471
+2747,Tetsuwan Atom,193,26,standard,exact,4.0,"Jan 1, 1963 to Dec 31, 1966",ok,200,10,9,4,True,,https://myanimelist.net/anime/2747
+3006,Atashin'chi,330,15,standard,exact,7.42,"Apr 19, 2002 to Sep 19, 2009",ok,200,10,7,4,True,,https://myanimelist.net/anime/3006
+3272,Kinnikuman,137,24,standard,exact,3.5,"Apr 3, 1983 to Oct 1, 1986",ok,200,10,10,4,True,,https://myanimelist.net/anime/3272
+3545,Kochira Katsushikaku Kameari Kouenmae Hashutsujo,373,25,standard,exact,8.51,"Jun 16, 1996 to Dec 19, 2004",ok,200,10,10,4,True,,https://myanimelist.net/anime/3545
+3825,Dokaben,163,24,standard,exact,3.22,"Oct 6, 1976 to Dec 26, 1979",ok,200,9,9,4,True,,https://myanimelist.net/anime/3825
+4459,Ojarumaru,1768,10,short,exact,28.22,"Oct 5, 1998 to ?",ok,200,3,3,4,True,,https://myanimelist.net/anime/4459
+4935,Ikkyuu-san,296,25,standard,exact,6.7,"Oct 15, 1975 to Jun 28, 1982",ok,200,10,9,4,True,,https://myanimelist.net/anime/4935
+4936,Ninja Hattori-kun,694,10,short,exact,6.24,"Sep 28, 1981 to Dec 25, 1987",ok,200,6,6,4,True,,https://myanimelist.net/anime/4936
+5534,Hai! Akko desu,164,25,standard,exact,3.45,"Oct 12, 1988 to Mar 26, 1992",ok,200,7,7,4,True,,https://myanimelist.net/anime/5534
+5834,Kyojin no Hoshi,182,25,standard,exact,3.47,"Mar 30, 1968 to Sep 18, 1971",ok,200,9,9,4,True,,https://myanimelist.net/anime/5834
+6119,Cookin' Idol Ai! Mai! Main!,305,6,short,exact,3.98,"Mar 30, 2009 to Mar 22, 2013",ok,200,10,10,4,True,,https://myanimelist.net/anime/6119
+6149,Chibi Maruko-chan (1995),1536,23,standard,exact,31.96,"Jan 8, 1995 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/6149
+6277,Manga Nippon Mukashibanashi (1976),1471,25,standard,exact,18.66,"Jan 7, 1976 to Sep 3, 1994",ok,200,0,0,4,True,,https://myanimelist.net/anime/6277
+6509,Kiteretsu Daihyakka,331,25,standard,exact,8.2,"Mar 27, 1988 to Jun 9, 1996",ok,200,10,10,4,True,,https://myanimelist.net/anime/6509
+6702,Fairy Tail,175,24,standard,exact,3.46,"Oct 12, 2009 to Mar 30, 2013",ok,200,10,10,4,True,,https://myanimelist.net/anime/6702
+8123,Cooking Papa,151,25,standard,exact,3.12,"Apr 9, 1992 to May 25, 1995",ok,200,1,0,4,True,,https://myanimelist.net/anime/8123
+8213,Hokahoka Kazoku,1428,5,short,exact,5.49,"Oct 1, 1976 to Mar 31, 1982",ok,200,0,0,3,True,,https://myanimelist.net/anime/8213
+8336,Hanakappa,595,10,short,exact,16.74,"Mar 29, 2010 to ?",ok,200,1,1,4,True,,https://myanimelist.net/anime/8336
+8687,Doraemon (2005),837,25,standard,exact,21.67,"Apr 22, 2005 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/8687
+9070,Oden-kun,156,7,short,exact,3.57,"Aug 4, 2005 to Feb 27, 2009",ok,200,1,1,4,True,,https://myanimelist.net/anime/9070
+9768,Shima Shima Tora no Shimajirou,726,23,standard,exact,14.3,"Dec 13, 1993 to Mar 31, 2008",ok,200,4,4,4,True,,https://myanimelist.net/anime/9768
+9947,Lan Mao Taoqi 3000 Wen,3000,11,standard,partial_max,9.23,"Oct 8, 1999 to 2008",ok,200,0,0,0,False,,https://myanimelist.net/anime/9947
+10135,Manga Hajimete Monogatari,305,25,standard,exact,5.9,"May 6, 1978 to Mar 31, 1984",ok,200,1,0,4,True,,https://myanimelist.net/anime/10135
+10241,Sekai Monoshiri Ryoko,1006,5,short,exact,3.25,"Oct 1, 1971 to Dec 31, 1974",ok,200,0,0,1,True,,https://myanimelist.net/anime/10241
+10953,Pants Pankurou,85,1,short,partial_max,4.0,Apr 2004 to Mar 2008,ok,200,0,0,0,False,,https://myanimelist.net/anime/10953
+12393,Oyako Club,1818,5,short,exact,18.49,"Oct 3, 1994 to Mar 30, 2013",ok,200,1,1,2,True,,https://myanimelist.net/anime/12393
+13163,Furusato Saisei: Nippon no Mukashibanashi,258,24,standard,exact,4.98,"Apr 1, 2012 to Mar 26, 2017",ok,200,2,2,4,True,,https://myanimelist.net/anime/13163
+13457,Tomodachi 8-nin,398,1,short,exact,7.78,"Mar 28, 2011 to Jan 5, 2019",ok,200,0,0,2,True,,https://myanimelist.net/anime/13457
+15061,Aikatsu!,178,24,standard,exact,3.48,"Oct 8, 2012 to Mar 31, 2016",ok,200,10,10,4,True,,https://myanimelist.net/anime/15061
+18941,Shimajirou no Wow!,730,8,short,exact,14.72,"Apr 2, 2012 to ?",ok,200,5,3,4,True,,https://myanimelist.net/anime/18941
+19157,Youkai Watch,214,23,standard,exact,4.22,"Jan 8, 2014 to Mar 30, 2018",ok,200,10,8,4,True,,https://myanimelist.net/anime/19157
+20075,Obocchama-kun,164,25,standard,exact,3.7,"Jan 14, 1989 to Sep 26, 1992",ok,200,6,6,4,True,,https://myanimelist.net/anime/20075
+20117,Kotowaza House,773,5,short,exact,7.49,"Apr 4, 1987 to Sep 28, 1994",ok,200,5,3,2,True,,https://myanimelist.net/anime/20117
+22221,Monoshiri Daigaku: Ashita no Calendar,1274,5,short,exact,4.09,"Jul 1, 1966 to Aug 2, 1970",ok,200,0,0,1,True,,https://myanimelist.net/anime/22221
+23349,Kirin Monoshiri Yakata,1565,5,short,exact,5.0,"Jan 1, 1975 to Dec 31, 1979",ok,200,1,0,0,False,,https://myanimelist.net/anime/23349
+23539,Gudetama,1717,1,short,exact,9.73,"Mar 31, 2014 to Dec 24, 2023",ok,200,2,0,1,True,,https://myanimelist.net/anime/23539
+23799,Dango San Kyoudai Attoiuma Gekijou,50,3,short,partial_max,4.5,Oct 1999 to Mar 2004,ok,200,0,0,0,False,,https://myanimelist.net/anime/23799
+28087,Ehon Yose,73,5,short,partial_max,17.61,"Apr 2006 to Nov 11, 2023",ok,200,0,0,1,True,,https://myanimelist.net/anime/28087
+30151,Kamiusagi Rope: Warau Asa ni wa Fukuraitaru tte Maji ssuka!?,1800,2,short,exact,14.1,"Nov 16, 2012 to ?",ok,200,5,1,0,True,,https://myanimelist.net/anime/30151
+32136,Narara Superboard,54,22,standard,exact,11.39,"Aug 21, 1990 to Jan 11, 2002",ok,200,4,0,0,False,,https://myanimelist.net/anime/32136
+32353,Bonobono (TV 2016),519,5,short,exact,10.72,"Apr 2, 2016 to ?",ok,200,9,8,4,True,,https://myanimelist.net/anime/32353
+32448,Kirin Ashita no Calendar,1306,5,short,exact,4.76,"Jan 1, 1980 to Oct 6, 1984",ok,200,1,0,0,False,,https://myanimelist.net/anime/32448
+32956,Aware! Meisaku-kun,230,5,short,exact,5.9,"Apr 8, 2016 to Mar 4, 2022",ok,200,6,5,4,True,,https://myanimelist.net/anime/32956
+34129,Xia Lan,156,25,standard,exact,4.46,"Jan 29, 2012 to Jul 15, 2016",ok,200,0,0,2,True,,https://myanimelist.net/anime/34129
+34566,Boruto: Naruto Next Generations,293,23,standard,exact,5.97,"Apr 5, 2017 to Mar 26, 2023",ok,200,10,10,4,True,,https://myanimelist.net/anime/34566
+34572,Black Clover,170,23,standard,exact,3.49,"Oct 3, 2017 to Mar 30, 2021",ok,200,10,10,4,True,,https://myanimelist.net/anime/34572
+35372,Otoppe,265,3,short,exact,5.99,"Apr 3, 2017 to Mar 31, 2023",ok,200,0,0,1,True,,https://myanimelist.net/anime/35372
+35444,Neko to Mata,88,,unknown,exact,3.41,"Apr 21, 2017 to Sep 17, 2020",ok,200,2,2,1,True,,https://myanimelist.net/anime/35444
+35920,Annyeong Jadoo,122,11,standard,exact,4.54,"Jul 18, 2011 to Feb 1, 2016",ok,200,1,0,0,False,,https://myanimelist.net/anime/35920
+36993,Chao Zhi Neng Zu Qiu,52,22,standard,exact,4.02,"Jun 2, 2010 to Jun 10, 2014",ok,200,5,0,0,False,,https://myanimelist.net/anime/36993
+37096,Puzzle & Dragon,406,24,standard,exact,8.45,"Apr 2, 2018 to Sep 13, 2026",ok,200,5,5,4,True,,https://myanimelist.net/anime/37096
+38099,Pakkororin,1512,1,short,exact,14.0,"Mar 28, 2011 to Mar 29, 2025",ok,200,0,0,0,False,,https://myanimelist.net/anime/38099
+38776,Manul no Yuube,,1,short,exact,8.12,"Nov 11, 2018 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/38776
+39634,Sonyeonjangsu,50,20,standard,partial_max,16.0,1982 to 1997,ok,200,1,0,0,False,,https://myanimelist.net/anime/39634
+40351,Pokemon (2019),136,23,standard,exact,3.08,"Nov 17, 2019 to Dec 16, 2022",ok,200,10,8,4,True,,https://myanimelist.net/anime/40351
+42295,Fushigi Dagashiya: Zenitendou,148,10,short,exact,4.51,"Sep 8, 2020 to Mar 14, 2025",ok,200,3,3,4,True,,https://myanimelist.net/anime/42295
+43920,Datou Er Zi He Xiao Tou Baba,156,7,short,partial_max,8.0,1995 to 2002,ok,200,0,0,0,False,,https://myanimelist.net/anime/43920
+43958,Haier Xiongdi,212,11,standard,partial_max,7.0,1995 to 2001,ok,200,0,0,1,True,,https://myanimelist.net/anime/43958
+44177,Dajiao Niu Meng Gongchang,156,12,standard,unknown,,"Apr 23, 2011 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/44177
+44371,Tu Baobao He San Jian Shenqi Baobei,164,13,standard,unknown,,2010 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/44371
+44479,Xiao Ji Bu Hao Re,418,13,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/44479
+44984,Keke Xiao Ai,500,1,short,unknown,,2012 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/44984
+45156,Zhonghua Deyu Gushi,260,21,standard,partial_max,6.0,2008 to 2013,ok,200,0,0,0,False,,https://myanimelist.net/anime/45156
+45182,Yin Cha Zhi Kung Fu Xue Yuan,208,13,standard,unknown,,Jan 2007 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45182
+45197,Mo He Yu Gesheng,365,15,standard,unknown,,"Jul 9, 2007 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/45197
+45246,Kuaile Xing Mao,208,13,standard,partial_max,8.0,2008 to 2015,ok,200,0,0,1,True,,https://myanimelist.net/anime/45246
+45344,Happy Fuzi,104,6,short,partial_max,4.08,Aug 2000 to Aug 2004,ok,200,0,0,0,False,,https://myanimelist.net/anime/45344
+45371,Tianyan Xiao Shentong,500,8,short,unknown,,2005 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45371
+45374,Tianyan You Qi Zhao,156,22,standard,unknown,,2005 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45374
+45404,Renao Yijia,200,13,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45404
+45430,Shentan Wei Wei Mao,320,14,standard,unknown,,2004 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45430
+45433,Ruyi Tu: Kaixin Nongchang,312,12,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45433
+45440,Shucai Bu Jimo,432,6,short,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45440
+45526,Baobao Yue Xuetang: Binfen Kuaile Hao,180,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45526
+45527,Baobao Yue Xuetang: Fengkuang Tushu Guan,150,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45527
+45528,Baobao Yue Xuetang: Zhihui Xingyun Xing,150,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45528
+45529,Baobao Yue Xuetang: Kuaile Tonghua Cheng,250,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45529
+45531,Baobao Yue Xuetang: Qimiao Wanhuatong,150,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45531
+45532,Shuimu Baobao Kan Shijie,800,5,short,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45532
+45535,Shuimu Juchang 365 Ye Gushi,365,12,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45535
+45537,Shuimu Donghua Xuetang,420,5,short,unknown,,2017 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45537
+45538,Shuimu Antusheng Tonghua Gushi,200,12,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45538
+45551,Shuimu Kaixin Xue Yuan,500,5,short,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45551
+45552,Shuimu Ertong Chengzhang Juchang,500,5,short,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45552
+45717,Xiao Lin Kung Fu,208,12,standard,unknown,,2014 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45717
+45824,Qi Qu Baodian Julebu,499,20,standard,unknown,,"Jul 1, 2008 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/45824
+45825,Luo Baobei Ai Kexue,364,25,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45825
+45827,Maitian Shen Shu,356,25,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45827
+45828,Luo Baobei Ting Gushi,365,25,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45828
+45894,Yue Ce Yue Kaixin,150,15,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45894
+45895,Dongbei Yijia Ren,240,13,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/45895
+45903,Youji Shen Bing,156,12,standard,unknown,,"Jan 19, 2006 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/45903
+45919,Jia You Ernu,367,24,standard,unknown,,"Apr 10, 2008 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/45919
+45934,Chaonu Wawa,160,15,standard,unknown,,2006 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/45934
+45944,Gushi Xuetang,210,12,standard,unknown,,"Jan 1, 2009 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/45944
+46116,Yi Tang Gelin Tonghua Gushi,200,12,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46116
+46133,Haha Xiong Juchang: Diming Gushi,300,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46133
+46134,Haha Xiong Juchang: Haidi Shijie,365,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46134
+46136,Haha Xiong Juchang: Zhihui Da Jiangtang,365,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46136
+46137,Haha Xiong Huanxiang Leyuan,365,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46137
+46205,Daming Wangchao,200,12,standard,unknown,,2009 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46205
+46217,Shengxiao Chuanqi: Shi Er Shengxiao Kuaile Jie,208,13,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46217
+46255,Yi Tang Piyingxi Suitang Yanyi,200,12,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46255
+46301,Daomei Xiansheng,1664,6,short,unknown,,2010 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46301
+46309,Kaixin Hanzi,1000,5,short,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46309
+46316,Zhongguo Xiongmao,156,23,standard,unknown,,2012 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46316
+46390,Kaixin Nangua Cun,200,13,standard,unknown,,2011 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46390
+46404,Kuku Xiaoji Zheng Zhuan: Gou Gou Dao,208,15,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46404
+46499,Hong Hai Er Yu Daxueyuan,208,12,standard,unknown,,2012 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46499
+46745,Mumu Xiong Huanqiu Tansuo,365,12,standard,unknown,,Jan 2012 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/46745
+46997,Laoshu Biji: Xing You Tianxia,500,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46997
+46998,Laoshu Biji: Shenhai Tanxian,300,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46998
+46999,Laoshu Biji: Tanmi Chengshi,500,12,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/46999
+47480,Tiantian Kuaile,400,10,short,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/47480
+47744,Huahua Shizhe,390,13,standard,unknown,,Not available,ok,200,0,0,0,False,,https://myanimelist.net/anime/47744
+47899,Shuimu Zhongguo Tonghua Zhi Ye,200,12,standard,unknown,,2008 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/47899
+48005,Dan Dan Zong Dong Yuan,300,12,standard,unknown,,Jun 2009 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/48005
+48334,Chilingchiling Secret Jouju,182,6,short,partial_max,5.0,2014 to 2018,ok,200,0,0,0,False,,https://myanimelist.net/anime/48334
+50250,Chiikawa,355,1,short,exact,4.72,"Apr 4, 2022 to ?",ok,200,10,9,4,True,,https://myanimelist.net/anime/50250
+50418,Ninjala (TV),222,23,standard,exact,4.96,"Jan 8, 2022 to ?",ok,200,9,9,4,True,,https://myanimelist.net/anime/50418
+52471,Lyeonglihan Neoguli,63,13,standard,partial_max,23.0,1987 to 2009,ok,200,0,0,0,False,,https://myanimelist.net/anime/52471
+53408,I Love Me 2nd Season,,10,short,exact,4.17,"Oct 23, 2022 to ?",ok,200,0,0,1,True,,https://myanimelist.net/anime/53408
+53876,Pokemon (2023),162,24,standard,exact,3.68,"Apr 14, 2023 to Dec 18, 2026",ok,200,10,7,4,True,,https://myanimelist.net/anime/53876
+54667,Mukashibanashi no Oheya: Tsutaetai Nihon Mukashibanashi,,18,standard,exact,6.52,"Jun 14, 2020 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/54667
+54871,Shin Nippon History,,23,standard,exact,6.96,"Jan 6, 2020 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/54871
+54873,Takoru TV,,2,short,partial_max,24.98,2002 to ?,ok,200,0,0,0,False,,https://myanimelist.net/anime/54873
+56498,Obetomo Gakuen,200,2,short,partial_max,5.0,Apr 2008 to Mar 2013,ok,200,0,0,0,False,,https://myanimelist.net/anime/56498
+56566,Beyblade X,128,24,standard,exact,3.21,"Oct 6, 2023 to ?",ok,200,10,10,4,True,,https://myanimelist.net/anime/56566
+58604,Youkoso Ninchishou Sekai e,,5,short,exact,4.36,"Aug 14, 2022 to ?",ok,200,0,0,0,False,,https://myanimelist.net/anime/58604
