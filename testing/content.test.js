@@ -52,6 +52,7 @@ const api = vm.runInContext(
     LONG_RUNNING_SUPPORTING_START_IDS,
     extractMalAnimeId,
     filterCareerStartAppearances,
+    formatRoleSummaryText,
     detectCareerGaps,
     computeCareerMilestones,
     buildCareerSummaryLines,
@@ -101,6 +102,32 @@ test("the hardcoded set contains the 82 TV and 9 non-TV checked entries", () => 
   for (const id of [999999, 9947, 41884, 35300, 36064, 42163]) {
     assert.equal(api.LONG_RUNNING_SUPPORTING_START_IDS.has(id), false);
   }
+});
+
+test("role summary line includes total appearances, distinct roles, and classifications", () => {
+  const parsedRows = Array.from({ length: 20 }, () => ({}));
+  const groupedRoles = [
+    { classification: "Main" },
+    { classification: "Main" },
+    { classification: "Mixed" },
+    { classification: "Supporting" },
+    { classification: "Supporting" },
+    { classification: "Supporting" }
+  ];
+
+  assert.equal(
+    api.formatRoleSummaryText(groupedRoles, parsedRows),
+    "20 appearances, in 6 distinct roles → 2 Main / 1 Mixed / " +
+    "3 Supporting (33% Main)"
+  );
+  assert.equal(
+    api.formatRoleSummaryText(
+      [{ classification: "Main" }],
+      [{}]
+    ),
+    "1 appearance, in 1 distinct role → 1 Main / 0 Mixed / " +
+    "0 Supporting (100% Main)"
+  );
 });
 
 test("extracts anime IDs only from MAL anime URLs", () => {
@@ -440,7 +467,7 @@ test("summary lines add one anomaly line with the longest gap", () => {
   );
 });
 
-test("summary lines describe multiple anomalies and their longest gap", () => {
+test("summary lines list multiple anomalies chronologically with longest marked", () => {
   const a = appearance({ dateSort: 20120401 });
   const b = appearance({ dateSort: 20140401 });
   const c = appearance({ dateSort: 20160401 });
@@ -455,23 +482,23 @@ test("summary lines describe multiple anomalies and their longest gap", () => {
     careerStartUncertain: false,
     careerGaps: [
       {
-        previousAppearance: a,
-        nextAppearance: b,
-        gapMonths: 24
-      },
-      {
         previousAppearance: b,
         nextAppearance: c,
         gapMonths: 13
+      },
+      {
+        previousAppearance: a,
+        nextAppearance: b,
+        gapMonths: 24
       }
     ]
   });
 
-  assert.equal(
-    lines[2],
-    "Anomalies: 2 gaps over 1 year between consecutive roles " +
-    "(longest: 24 months, Apr 2012 to Apr 2014)"
-  );
+  assert.deepEqual(lines.slice(2), [
+    "Anomalies: 2 gaps over 1 year between consecutive roles",
+    "• 24-month gap between Apr 2012 and Apr 2014 (longest)",
+    "• 13-month gap between Apr 2014 and Apr 2016"
+  ]);
 });
 
 test("summary lines flag a CM/PV start followed by a gap over 1 year", () => {

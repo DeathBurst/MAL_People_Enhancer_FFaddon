@@ -1893,31 +1893,46 @@ function computeCareerMilestones(parsedRows) {
 
 
 function formatCareerGaps(gaps) {
-  const longestGap = gaps.reduce(
-    (longest, gap) =>
-      gap.gapMonths > longest.gapMonths ? gap : longest,
-    gaps[0]
-  );
-
-  const previousText = formatAppearancePeriod(
-    longestGap.previousAppearance
-  );
-  const nextText = formatAppearancePeriod(
-    longestGap.nextAppearance
-  );
-
   if (gaps.length === 1) {
-    return (
-      `Anomaly: ${longestGap.gapMonths}-month gap between ` +
-      `${previousText} and ${nextText}`
-    );
+    const onlyGap = gaps[0];
+    return [
+      `Anomaly: ${onlyGap.gapMonths}-month gap between ` +
+      `${formatAppearancePeriod(onlyGap.previousAppearance)} and ` +
+      `${formatAppearancePeriod(onlyGap.nextAppearance)}`
+    ];
   }
 
-  return (
-    `Anomalies: ${gaps.length} gaps over 1 year between ` +
-    `consecutive roles (longest: ${longestGap.gapMonths} months, ` +
-    `${previousText} to ${nextText})`
+  const orderedGaps = [...gaps].sort(
+    (left, right) => compareAppearancesChronologically(
+      left.previousAppearance,
+      right.previousAppearance
+    )
   );
+  const longestGap = orderedGaps.reduce(
+    (longest, gap) =>
+      gap.gapMonths > longest.gapMonths ? gap : longest,
+    orderedGaps[0]
+  );
+
+  return [
+    `Anomalies: ${orderedGaps.length} gaps over 1 year ` +
+    "between consecutive roles",
+    ...orderedGaps.map(gap => {
+      const previousText = formatAppearancePeriod(
+        gap.previousAppearance
+      );
+      const nextText = formatAppearancePeriod(
+        gap.nextAppearance
+      );
+      const longestSuffix =
+        gap === longestGap ? " (longest)" : "";
+
+      return (
+        `• ${gap.gapMonths}-month gap between ${previousText} ` +
+        `and ${nextText}${longestSuffix}`
+      );
+    })
+  ];
 }
 
 
@@ -1970,9 +1985,11 @@ function buildCareerSummaryLines(milestones) {
   ];
 
   if (milestones.careerGaps.length > 0) {
-    lines.push([
-      { text: formatCareerGaps(milestones.careerGaps) }
-    ]);
+    for (
+      const gapLine of formatCareerGaps(milestones.careerGaps)
+    ) {
+      lines.push([{ text: gapLine }]);
+    }
 
     const firstMedium = String(
       milestones.firstRole.medium || ""
@@ -2050,6 +2067,33 @@ function freezeInitialColumnWidths(table) {
   });
 }
 
+function formatRoleSummaryText(groupedRoles, parsedRows) {
+  const classificationCounts = {
+    Main: 0,
+    Mixed: 0,
+    Supporting: 0
+  };
+
+  for (const role of groupedRoles) {
+    classificationCounts[role.classification]++;
+  }
+
+  const appearanceWord =
+    parsedRows.length === 1 ? "appearance" : "appearances";
+  const roleWord =
+    groupedRoles.length === 1 ? "distinct role" : "distinct roles";
+
+  return (
+    `${parsedRows.length} ${appearanceWord}, in ` +
+    `${groupedRoles.length} ${roleWord} → ` +
+    `${classificationCounts.Main} Main / ` +
+    `${classificationCounts.Mixed} Mixed / ` +
+    `${classificationCounts.Supporting} Supporting` +
+    ` (${((classificationCounts.Main / groupedRoles.length) * 100).toFixed(0)}% Main)`
+  );
+}
+
+
 function injectEnhancedTable(groupedRoles, parsedRows) {
   const originalTable = findVoiceActingTable();
 
@@ -2063,22 +2107,10 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
   heading.textContent = "Enhanced Voice Acting Roles";
 
   const summary = document.createElement("p");
-  const classificationCounts = {
-    Main: 0,
-    Mixed: 0,
-    Supporting: 0
-  };
-  
-  for (const role of groupedRoles) {
-    classificationCounts[role.classification]++;
-  }
-  
-  summary.textContent =
-    `${groupedRoles.length} distinct roles ` +
-    `→ ${classificationCounts.Main} Main / ` +
-    `${classificationCounts.Mixed} Mixed / ` +
-    `${classificationCounts.Supporting} Supporting` +
-	` (${((classificationCounts.Main / groupedRoles.length) * 100).toFixed(0)}% Main)`;
+  summary.textContent = formatRoleSummaryText(
+    groupedRoles,
+    parsedRows
+  );
 
     const milestones = computeCareerMilestones(parsedRows);
     
