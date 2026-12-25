@@ -2094,28 +2094,141 @@ function formatRoleSummaryText(groupedRoles, parsedRows) {
 }
 
 
+function findPeopleCharacterToolbar(originalTable) {
+  let sibling = originalTable.previousElementSibling;
+
+  while (sibling) {
+    if (sibling.matches(".js-navi-people-character")) {
+      return sibling;
+    }
+
+    sibling = sibling.previousElementSibling;
+  }
+
+  const toolbar = document.querySelector(".js-navi-people-character");
+
+  if (!toolbar) {
+    throw new ParseError(
+      "Could not find the Voice Acting Roles toolbar."
+    );
+  }
+
+  return toolbar;
+}
+
+
+function isNativePeopleSortControl(element) {
+  return element.matches(
+    ".js-btn-show-sort[data-id='sort'], " +
+    "#js-people-character-sort-title, " +
+    ".js-people-character-sort-order-block.js-sort"
+  );
+}
+
+
+function findCastingRoleNotice(originalTable) {
+  let sibling = originalTable.nextElementSibling;
+
+  while (sibling) {
+    if (sibling.matches(".normal_header")) {
+      return null;
+    }
+
+    if (
+      sibling.matches(".spaceit") &&
+      sibling.textContent.includes(
+        "Is there a casting role here"
+      )
+    ) {
+      return sibling;
+    }
+
+    sibling = sibling.nextElementSibling;
+  }
+
+  return null;
+}
+
+
 function injectEnhancedTable(groupedRoles, parsedRows) {
   const originalTable = findVoiceActingTable();
+  const castingRoleNotice =
+    findCastingRoleNotice(originalTable);
 
-  // Prevent duplicate injection when the content script is rerun.
-  document.querySelector("#mal-people-enhanced-roles")?.remove();
+  // Do not remove an existing enhancement: it owns the relocated
+  // original table and MAL controls.
+  if (document.querySelector("#mal-people-enhanced-roles")) {
+    return;
+  }
+
+  const originalToolbar =
+    findPeopleCharacterToolbar(originalTable);
+  const sortControls = [];
+  const myListControls = [];
+
+  for (const control of Array.from(originalToolbar.children)) {
+    if (isNativePeopleSortControl(control)) {
+      sortControls.push(control);
+    } else {
+      myListControls.push(control);
+    }
+  }
 
   const container = document.createElement("section");
   container.id = "mal-people-enhanced-roles";
 
-  const heading = document.createElement("h2");
-  heading.textContent = "Enhanced Voice Acting Roles";
+  const summaryLayout = document.createElement("div");
+  summaryLayout.className = "mal-summary-layout";
+
+  const summaryMain = document.createElement("div");
+  summaryMain.className = "mal-summary-main";
 
   const summary = document.createElement("p");
+  summary.className = "mal-role-summary";
   summary.textContent = formatRoleSummaryText(
     groupedRoles,
     parsedRows
   );
 
-    const milestones = computeCareerMilestones(parsedRows);
-    
-    const milestoneSummary = document.createElement("p");
-    renderCareerSummary(milestoneSummary, milestones);
+  const milestones = computeCareerMilestones(parsedRows);
+  const milestoneSummary = document.createElement("p");
+  milestoneSummary.className = "mal-career-summary";
+  renderCareerSummary(milestoneSummary, milestones);
+
+  summaryMain.append(summary, milestoneSummary);
+
+  const sidebar = document.createElement("aside");
+  sidebar.className = "mal-summary-sidebar";
+
+  const myListControlsContainer =
+    document.createElement("div");
+  myListControlsContainer.className =
+    "mal-mylist-controls people-character " +
+    "js-navi-people-character";
+
+  for (const control of myListControls) {
+    myListControlsContainer.append(control);
+  }
+
+  if (myListControls.length === 0) {
+    myListControlsContainer.hidden = true;
+    sidebar.hidden = true;
+    summaryLayout.classList.add(
+      "mal-summary-layout-single-column"
+    );
+  }
+
+  const myListPlaceholder =
+    document.createElement("p");
+  myListPlaceholder.className = "mal-mylist-placeholder";
+  myListPlaceholder.textContent =
+    "My List filter status will appear here.";
+
+  sidebar.append(
+    myListControlsContainer,
+    myListPlaceholder
+  );
+  summaryLayout.append(summaryMain, sidebar);
 
   const table = document.createElement("table");
   table.className = "mal-enhanced-table";
@@ -2493,15 +2606,100 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
     table.append(group);
   });
 
-  container.append(heading, summary, milestoneSummary, table);
+  const originalListSection =
+    document.createElement("section");
+  originalListSection.className = "mal-original-list";
+
+  const originalListToggle =
+    document.createElement("button");
+  originalListToggle.type = "button";
+  originalListToggle.className =
+    "mal-original-list-toggle";
+  originalListToggle.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+  originalListToggle.setAttribute(
+    "aria-controls",
+    "mal-original-list-content"
+  );
+
+  const originalListCaret =
+    document.createElement("span");
+  originalListCaret.className =
+    "mal-original-list-caret";
+  originalListCaret.setAttribute("aria-hidden", "true");
+
+  const originalListLabel =
+    document.createElement("span");
+  originalListLabel.textContent = "Original MAL list";
+
+  originalListToggle.append(
+    originalListCaret,
+    originalListLabel
+  );
+
+  const originalListContent =
+    document.createElement("div");
+  originalListContent.id = "mal-original-list-content";
+  originalListContent.className =
+    "mal-original-list-content";
+  originalListContent.hidden = true;
+
+  const originalSortToolbar =
+    document.createElement("div");
+  originalSortToolbar.className =
+    "mal-original-list-toolbar people-character " +
+    "js-navi-people-character";
+
+  for (const control of sortControls) {
+    originalSortToolbar.append(control);
+  }
+
+  if (sortControls.length === 0) {
+    originalSortToolbar.hidden = true;
+  }
+
+  originalListContent.append(originalSortToolbar);
+  originalListSection.append(
+    originalListToggle,
+    originalListContent
+  );
+
+  originalListToggle.addEventListener("click", () => {
+    const willExpand =
+      originalListToggle.getAttribute("aria-expanded") !==
+      "true";
+
+    originalListToggle.setAttribute(
+      "aria-expanded",
+      String(willExpand)
+    );
+    originalListContent.hidden = !willExpand;
+  });
+
+  container.append(
+    summaryLayout,
+    table,
+    originalListSection
+  );
 
   originalTable.parentNode.insertBefore(
     container,
     originalTable
   );
-  
-  freezeInitialColumnWidths(table);
 
+  // Keep the original table in the DOM for MAL's own controls,
+  // but place it inside the collapsed original-list section.
+  originalListContent.append(originalTable);
+
+  if (castingRoleNotice) {
+    originalListSection.append(castingRoleNotice);
+  }
+
+  originalToolbar.remove();
+
+  freezeInitialColumnWidths(table);
 }
 
 function createAlphabeticalHeaderButton(
