@@ -18,8 +18,10 @@ Some minor data analysis is also performed:
 - character-level classification as Main/Supporting/Mixed role, based on the entry-level data provided by MAL.
 - first and latest appearance for a given character.
 - actor-level count of distinct-character roles, with the fraction of Main.
-- career span and duration, plus an "ongoing" indicator.
+- career span† and duration, plus an "ongoing" indicator.
 - date of first Main role, and time to first Main from career start.
+
+† career start detection does not count supporting roles in long-running non-seasonal series, because MAL only reports the series starting date, not the date of the supporting role's first appearance, and this can artificially inflate the career start. Please report failure cases where this instead artificially delay the reported career start by a significant period. 
 
 The new enhanced table is sortable by clicking on the column headers. 
 - Character, Franchise, and Role alternate between the classic descending and ascending orders.
@@ -41,3 +43,4 @@ The new enhanced table is sortable by clicking on the column headers.
 - v1.2: added character-level franchise detection -> avoid opening the appearances list just to check the franchise.
 - v1.3: **first version with mobile support**. Also added a few more infos to the career summary above the table itself.
 - v1.4: full redesign of the UI, with less columns, grouping together info on the same topic, and much better control headers.
+  * v1.4.5: Correction of some edge-cases where a long running non-seasonal series could mistakenly count as an early career start. This is done via heuristics and could still fail, but less often than before. Do document failures.

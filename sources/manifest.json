@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MAL People Page Enhancer",
-  "version": "1.4.0",
+  "version": "1.4.5",
   "description": "Enhances Voice Acting Roles on MyAnimeList People pages.",
   "browser_specific_settings": {
     "gecko": {
