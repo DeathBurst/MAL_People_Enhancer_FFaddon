@@ -57,7 +57,14 @@ const api = vm.runInContext(
     computeCareerMilestones,
     buildCareerSummaryLines,
     renderCareerSummary,
-    getComparableDateSort
+    getComparableDateSort,
+    PEOPLE_WATCH_STATUS_OPTIONS,
+    extractWatchStatusFromClassName,
+    extractListBadge,
+    buildListBadgeUrl,
+    getActiveWatchStatuses,
+    isMyListFilterActive,
+    appearanceMatchesMyListStatus
   })`,
   context
 );
@@ -650,4 +657,142 @@ test("existing chronological date interpretation is unchanged", () => {
     20301231
   );
   assert.equal(api.getComparableDateSort(0), null);
+});
+
+
+test("extracts MAL watch status from original row classes", () => {
+  assert.equal(
+    api.extractWatchStatusFromClassName(
+      "js-people-character js-anime-watch-status-people-va-inmylist"
+    ),
+    "people-va-inmylist"
+  );
+  assert.equal(
+    api.extractWatchStatusFromClassName(
+      "js-anime-watch-status-people-va-plantowatch js-people-character"
+    ),
+    "people-va-plantowatch"
+  );
+  assert.equal(
+    api.extractWatchStatusFromClassName(
+      "js-anime-watch-status-people-va-notinmylist"
+    ),
+    "people-va-notinmylist"
+  );
+  assert.equal(api.extractWatchStatusFromClassName("js-people-character"), null);
+  assert.equal(api.extractWatchStatusFromClassName(""), null);
+  assert.equal(api.extractWatchStatusFromClassName(null), null);
+});
+
+test("maps selected My List option IDs to active watch statuses", () => {
+  const allIds = [
+    "All",
+    ...api.PEOPLE_WATCH_STATUS_OPTIONS.map(option => option.id)
+  ];
+
+  const allActive = api.getActiveWatchStatuses(allIds);
+  assert.equal(allActive.size, 3);
+  assert.equal(api.isMyListFilterActive(allActive), false);
+
+  const partial = api.getActiveWatchStatuses([
+    "All",
+    "people-va-plantowatch",
+    "unknown-option"
+  ]);
+  assert.deepEqual(
+    Array.from(partial).sort(),
+    ["people-va-plantowatch"]
+  );
+  assert.equal(api.isMyListFilterActive(partial), true);
+
+  const none = api.getActiveWatchStatuses(["All"]);
+  assert.equal(none.size, 0);
+  assert.equal(api.isMyListFilterActive(none), true);
+});
+
+test("matches appearances against active My List statuses", () => {
+  const active = new Set(["people-va-inmylist"]);
+  assert.equal(
+    api.appearanceMatchesMyListStatus("people-va-inmylist", active),
+    true
+  );
+  assert.equal(
+    api.appearanceMatchesMyListStatus("people-va-plantowatch", active),
+    false
+  );
+  assert.equal(
+    api.appearanceMatchesMyListStatus(null, active),
+    true
+  );
+  assert.equal(
+    api.appearanceMatchesMyListStatus("people-va-notinmylist", new Set()),
+    false
+  );
+});
+
+
+test("extracts native badge formatting classes without lightbox behavior", () => {
+  const completedBadge = api.extractListBadge({
+    querySelector(selector) {
+      return selector === "a.Lightbox_AddEdit"
+        ? {
+            textContent: "CMPL",
+            className:
+              "Lightbox_AddEdit button_edit ga-click completed"
+          }
+        : null;
+    }
+  });
+  assert.equal(completedBadge.label, "CMPL");
+  assert.equal(completedBadge.kind, "edit");
+  assert.deepEqual(
+    Array.from(completedBadge.classes),
+    ["button_edit", "completed"]
+  );
+
+  const addBadge = api.extractListBadge({
+    querySelector(selector) {
+      return selector === "a.Lightbox_AddEdit"
+        ? {
+            textContent: "add",
+            className:
+              "Lightbox_AddEdit button_add ga-click addtolist"
+          }
+        : null;
+    }
+  });
+  assert.equal(addBadge.label, "add");
+  assert.equal(addBadge.kind, "add");
+  assert.deepEqual(
+    Array.from(addBadge.classes),
+    ["button_add"]
+  );
+
+  assert.equal(
+    api.extractListBadge({
+      querySelector() {
+        return null;
+      }
+    }),
+    null
+  );
+});
+
+
+test("builds original MAL list URLs for appearance badges", () => {
+  const entryUrl =
+    "https://myanimelist.net/anime/63129/Example_Title";
+
+  assert.equal(
+    api.buildListBadgeUrl(entryUrl, "add"),
+    "https://myanimelist.net/ownlist/anime/add" +
+    "?selected_series_id=63129" +
+    "&hideLayout=1&click_type=list-add-people-characters"
+  );
+  assert.equal(
+    api.buildListBadgeUrl(entryUrl, "edit"),
+    "https://myanimelist.net/ownlist/anime/63129/edit" +
+    "?hideLayout=1"
+  );
+  assert.equal(api.buildListBadgeUrl("not-an-anime-url", "add"), null);
 });

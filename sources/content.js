@@ -13,6 +13,22 @@ class ParseError extends Error {
 }
 
 
+const PEOPLE_WATCH_STATUS_OPTIONS = [
+  {
+    id: "people-va-notinmylist",
+    label: "Not in My List"
+  },
+  {
+    id: "people-va-inmylist",
+    label: "In My List (No PTW)"
+  },
+  {
+    id: "people-va-plantowatch",
+    label: "Plan to Watch"
+  }
+];
+
+
 function parseRoles() {
   const table = findVoiceActingTable();
 
@@ -316,6 +332,12 @@ function parseRoleRow(row) {
     sourceOrder
   } = extractDateSortValues(entryCell);
 
+  const watchStatus = extractWatchStatusFromClassName(
+    typeof row.className === "string" ? row.className : ""
+  );
+  const listBadge = extractListBadge(entryCell);
+  const statusNote = extractEntryStatusNote(entryCell);
+
   // Character-cell parsing
   const characterLink = extractCharacterLink(characterCell);
 
@@ -345,8 +367,90 @@ function parseRoleRow(row) {
     periodDisplay,
     roleType,
     dateSort,
-    sourceOrder
+    sourceOrder,
+    watchStatus,
+    listBadge,
+    statusNote
   };
+}
+
+
+function extractWatchStatusFromClassName(className) {
+  if (typeof className !== "string") {
+    return null;
+  }
+
+  const classNames = className.split(/\s+/);
+
+  for (const option of PEOPLE_WATCH_STATUS_OPTIONS) {
+    if (
+      classNames.includes(
+        `js-anime-watch-status-${option.id}`
+      )
+    ) {
+      return option.id;
+    }
+  }
+
+  return null;
+}
+
+
+function extractListBadge(entryCell) {
+  const badgeLink = entryCell.querySelector(
+    "a.Lightbox_AddEdit"
+  );
+
+  if (!badgeLink) {
+    return null;
+  }
+
+  const label = badgeLink.textContent.trim();
+
+  if (!label) {
+    return null;
+  }
+
+  const classNames =
+    typeof badgeLink.className === "string"
+      ? badgeLink.className.split(/\s+/)
+      : [];
+
+  const classes = classNames.filter(
+    name =>
+      name &&
+      name !== "Lightbox_AddEdit" &&
+      name !== "ga-click" &&
+      name !== "addtolist"
+  );
+
+  return {
+    label,
+    kind: classNames.includes("button_add") ? "add" : "edit",
+    classes
+  };
+}
+
+
+function extractEntryStatusNote(entryCell) {
+  const smallElements = entryCell.querySelectorAll("small");
+
+  for (const element of smallElements) {
+    if (
+      element.classList &&
+      element.classList.contains("entry-date")
+    ) {
+      continue;
+    }
+
+    const text = element.textContent.trim();
+
+    if (text) {
+      return text;
+    }
+  }
+
+  return "";
 }
 
 
@@ -579,7 +683,10 @@ function groupRoles(rows) {
       roleType: row.roleType,
 
       dateSort: row.dateSort,
-      sourceOrder: row.sourceOrder
+      sourceOrder: row.sourceOrder,
+      watchStatus: row.watchStatus || null,
+      listBadge: row.listBadge || null,
+      statusNote: row.statusNote || ""
     });
   }
 
@@ -2126,6 +2233,150 @@ function isNativePeopleSortControl(element) {
 }
 
 
+function getActiveWatchStatuses(selectedIds) {
+  const selected = new Set(selectedIds);
+
+  return new Set(
+    PEOPLE_WATCH_STATUS_OPTIONS
+      .map(option => option.id)
+      .filter(id => selected.has(id))
+  );
+}
+
+
+function isMyListFilterActive(activeStatuses) {
+  return (
+    activeStatuses.size < PEOPLE_WATCH_STATUS_OPTIONS.length
+  );
+}
+
+
+function appearanceMatchesMyListStatus(
+  watchStatus,
+  activeStatuses
+) {
+  if (!watchStatus) {
+    return true;
+  }
+
+  return activeStatuses.has(watchStatus);
+}
+
+
+function readSelectedWatchStatuses(container) {
+  const selectedIds = Array.from(
+    container.querySelectorAll(
+      ".js-people-character-sort-order-block " +
+      ".js-btn-sort-order"
+    )
+  )
+    .filter(option => option.classList.contains("selected"))
+    .map(option => option.id);
+
+  return getActiveWatchStatuses(selectedIds);
+}
+
+
+function updateRoleGroupVisibility(table) {
+  const roleFilterInputs = Array.from(
+    table.querySelectorAll('input[name="role-filter"]')
+  );
+
+  const visibleClassifications =
+    roleFilterInputs.length > 0
+      ? new Set(
+          roleFilterInputs
+            .filter(input => input.checked)
+            .map(input => input.value)
+        )
+      : null;
+
+  const groups = Array.from(
+    table.querySelectorAll("tbody.mal-role-group")
+  );
+
+  for (const group of groups) {
+    const visibleByClassification =
+      visibleClassifications === null ||
+      visibleClassifications.has(
+        group.dataset.classification
+      );
+    const visibleByMyList =
+      group.dataset.myListHidden !== "true";
+
+    group.hidden =
+      !visibleByClassification || !visibleByMyList;
+  }
+}
+
+
+function applyMyListFilterToTable(table, activeStatuses) {
+  const filterActive = isMyListFilterActive(activeStatuses);
+  const groups = Array.from(
+    table.querySelectorAll("tbody.mal-role-group")
+  );
+
+  for (const group of groups) {
+    const entries = Array.from(
+      group.querySelectorAll(".mal-entry")
+    );
+
+    let matchCount = 0;
+
+    for (const entry of entries) {
+      const watchStatus = entry.dataset.watchStatus || null;
+      const matches = appearanceMatchesMyListStatus(
+        watchStatus,
+        activeStatuses
+      );
+
+      if (matches) {
+        matchCount += 1;
+      }
+
+      entry.classList.toggle(
+        "mal-entry-filtered",
+        filterActive && !matches
+      );
+
+      if (filterActive && !matches) {
+        entry.title =
+          "Does not match the active My List filter.";
+      } else {
+        entry.removeAttribute("title");
+      }
+    }
+
+    group.dataset.myListHidden = String(matchCount === 0);
+
+    const total = entries.length;
+    const countElement = group.querySelector(
+      ".mal-popularity-show-count"
+    );
+    const labelElement = group.querySelector(
+      ".mal-popularity-show-label"
+    );
+
+    if (countElement && labelElement) {
+      if (
+        filterActive &&
+        matchCount > 0 &&
+        matchCount < total
+      ) {
+        countElement.textContent = `${matchCount} of ${total}`;
+        labelElement.textContent = " appearances";
+      } else {
+        countElement.textContent = String(total);
+        labelElement.textContent =
+          total === 1 ? " appearance " : " appearances ";
+      }
+    }
+  }
+
+  updateRoleGroupVisibility(table);
+}
+
+
 function findCastingRoleNotice(originalTable) {
   let sibling = originalTable.nextElementSibling;
 
@@ -2200,6 +2451,10 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
   const sidebar = document.createElement("aside");
   sidebar.className = "mal-summary-sidebar";
 
+  const myListHeading = document.createElement("div");
+  myListHeading.className = "mal-mylist-heading";
+  myListHeading.textContent = "My List";
+
   const myListControlsContainer =
     document.createElement("div");
   myListControlsContainer.className =
@@ -2218,15 +2473,9 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
     );
   }
 
-  const myListPlaceholder =
-    document.createElement("p");
-  myListPlaceholder.className = "mal-mylist-placeholder";
-  myListPlaceholder.textContent =
-    "My List filter status will appear here.";
-
   sidebar.append(
-    myListControlsContainer,
-    myListPlaceholder
+    myListHeading,
+    myListControlsContainer
   );
   summaryLayout.append(summaryMain, sidebar);
 
@@ -2699,6 +2948,22 @@ function injectEnhancedTable(groupedRoles, parsedRows) {
 
   originalToolbar.remove();
 
+  if (myListControls.length > 0) {
+    const syncMyListFilter = () => {
+      const activeStatuses =
+        readSelectedWatchStatuses(myListControlsContainer);
+
+      applyMyListFilterToTable(table, activeStatuses);
+    };
+
+    myListControlsContainer.addEventListener(
+      "click",
+      syncMyListFilter
+    );
+
+    syncMyListFilter();
+  }
+
   freezeInitialColumnWidths(table);
 }
 
@@ -2848,11 +3113,13 @@ function renderPopularityCell(role, cell) {
 
   // appearances info
   const appearancesValue = document.createElement("span");
-  appearancesValue.className = "mal-popularity-value";
+  appearancesValue.className =
+    "mal-popularity-value mal-popularity-show-count";
   appearancesValue.textContent = role.appearances.length.toLocaleString();
 
   const appearancesLabel = document.createElement("span");
-  appearancesLabel.className = "mal-popularity-label";
+  appearancesLabel.className =
+    "mal-popularity-label mal-popularity-show-label";
   appearancesLabel.textContent =
     role.appearances.length === 1
       ? " appearance "
@@ -2956,13 +3223,80 @@ function renderCareerCell(role, cell) {
   cell.append(content);
 }
 
+function buildListBadgeUrl(entryUrl, kind) {
+  const animeId = extractMalAnimeId(entryUrl);
+
+  if (animeId === null) {
+    return null;
+  }
+
+  if (kind === "add") {
+    return (
+      "https://myanimelist.net/ownlist/anime/add" +
+      `?selected_series_id=${animeId}` +
+      "&hideLayout=1&click_type=list-add-people-characters"
+    );
+  }
+
+  return (
+    `https://myanimelist.net/ownlist/anime/${animeId}/edit` +
+    "?hideLayout=1"
+  );
+}
+
+
 function renderAppearance(appearance) {
   const line = document.createElement("div");
   line.className = "mal-entry";
 
+  if (appearance.watchStatus) {
+    line.dataset.watchStatus = appearance.watchStatus;
+  }
+
+  const badgeSlot = document.createElement("span");
+  badgeSlot.className = "mal-entry-badge-slot";
+
+  if (appearance.listBadge) {
+    const badge = document.createElement("a");
+    const badgeClasses = [
+      "mal-entry-badge",
+      ...(appearance.listBadge.classes || [])
+    ];
+
+    badge.className = badgeClasses.join(" ");
+    badge.textContent = appearance.listBadge.label;
+
+    const badgeUrl = buildListBadgeUrl(
+      appearance.entryUrl,
+      appearance.listBadge.kind
+    );
+
+    if (badgeUrl) {
+      badge.href = badgeUrl;
+    }
+
+    badgeSlot.append(badge);
+  }
+
+  line.append(badgeSlot);
+
+  if (appearance.statusNote) {
+    const note = document.createElement("span");
+    note.className = "mal-entry-status-note";
+    note.textContent = appearance.statusNote;
+    line.append(note);
+  }
+
+  const content = document.createElement("span");
+  content.className = appearance.statusNote
+    ? "mal-entry-content mal-entry-content-with-status"
+    : "mal-entry-content mal-entry-content-no-status";
+
   const link = document.createElement("a");
   link.href = appearance.entryUrl;
   link.textContent = appearance.entryTitle;
+
+  content.append(link);
 
   const metadata = [
     appearance.medium,
@@ -2970,11 +3304,11 @@ function renderAppearance(appearance) {
     appearance.roleType
   ].filter(Boolean);
 
-  line.append(link);
-
   if (metadata.length > 0) {
-    line.append(` (${metadata.join(", ")})`);
+    content.append(` (${metadata.join(", ")})`);
   }
+
+  line.append(content);
 
   return line;
 }
@@ -3265,25 +3599,13 @@ function applyRoleOrdering(
 }
 
 function applyRoleControl(table) {
-  const visibleClassifications = new Set(
-    Array.from(
-      table.querySelectorAll(
-        'input[name="role-filter"]:checked'
-      )
-    ).map(input => input.value)
-  );
-  
   const order = table.dataset.roleOrder ?? "none";
   
   const groups = Array.from(
     table.querySelectorAll("tbody.mal-role-group")
   );
 
-  for (const group of groups) {
-    group.hidden = !visibleClassifications.has(
-      group.dataset.classification
-	);
-  }
+  updateRoleGroupVisibility(table);
 
   if (
     order !== "main-first" &&
