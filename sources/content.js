@@ -1096,6 +1096,55 @@ function findLatestAppearance(role) {
   );
 }
 
+const CLASSIFICATION_NOISE_MAX_COUNT = 2;
+const CLASSIFICATION_NOISE_MAX_SHARE = 0.25;
+const CLASSIFICATION_PROMOTION_MIN_MAIN_COUNT = 3;
+const CLASSIFICATION_PROMOTION_MIN_LATER_RATIO = 0.5;
+const CLASSIFICATION_PROMOTION_MIN_MAIN_SHARE = 0.15;
+
+// If this returns True, the minority is "just noise" and should be ignored.
+// If it returns False, the minority is significant, and the result should be "Mixed"
+function isClassificationNoise(minorityCount, totalCount) {
+  return (
+    minorityCount <= CLASSIFICATION_NOISE_MAX_COUNT ||
+    minorityCount / totalCount <=
+      CLASSIFICATION_NOISE_MAX_SHARE
+  );
+}
+
+
+function hasPromotedToMain(
+  chronologicalAppearances,
+  mainCount,
+  totalCount
+) {
+  const firstMainIndex = chronologicalAppearances.findIndex(
+    appearance => appearance.roleType === "Main"
+  );
+
+  // Promotion requires a Supporting chapter before the first Main.
+  if (firstMainIndex <= 0) {
+    return false;
+  }
+
+  const appearancesSinceFirstMain =
+    chronologicalAppearances.slice(firstMainIndex);
+
+  const mainSinceFirstMain = appearancesSinceFirstMain.filter(
+    appearance => appearance.roleType === "Main"
+  ).length;
+
+  return (
+    mainSinceFirstMain >=
+      CLASSIFICATION_PROMOTION_MIN_MAIN_COUNT &&
+    mainSinceFirstMain / appearancesSinceFirstMain.length >=
+      CLASSIFICATION_PROMOTION_MIN_LATER_RATIO &&
+    mainCount / totalCount >=
+      CLASSIFICATION_PROMOTION_MIN_MAIN_SHARE
+  );
+}
+
+
 function classifyCharacter(appearances) {
   if (appearances.length === 0) {
     throw new GroupingError(
@@ -1120,49 +1169,33 @@ function classifyCharacter(appearances) {
     );
   }
 
-  if (supportingAppearances.length === 0) {
-    return "Main";
-  }
-
-  if (mainAppearances.length === 0) {
-    return "Supporting";
-  }
+  const totalCount = appearances.length;
+  const mainCount = mainAppearances.length;
+  const supportingCount = supportingAppearances.length;
+  const minorityCount = Math.min(mainCount, supportingCount);
 
   const chronologicalAppearances = appearances
     .filter(hasKnownAppearanceYear)
     .sort(compareAppearancesChronologically);
-  
-  if (chronologicalAppearances.length === 0) {
-    return "Mixed";
-  }
-
-  const firstMainIndex = chronologicalAppearances.findIndex(
-    appearance => appearance.roleType === "Main"
-  );
-
-  const appearancesSinceFirstMain =
-    chronologicalAppearances.slice(firstMainIndex);
-
-  const mainSinceFirstMain = appearancesSinceFirstMain.filter(
-    appearance => appearance.roleType === "Main"
-  ).length;
-
-  const mainRatio =
-    mainSinceFirstMain / appearancesSinceFirstMain.length;
-
-  const latestAppearance =
-    chronologicalAppearances.at(-1);
 
   if (
-    mainAppearances.length >= 2 &&
-    latestAppearance.roleType === "Main" &&
-    mainRatio >= 2 / 3
+    hasPromotedToMain(
+      chronologicalAppearances,
+      mainCount,
+      totalCount
+    )
   ) {
     return "Main";
   }
 
-  if (mainRatio <= 1 / 3) {
-    return "Supporting";
+  if (isClassificationNoise(minorityCount, totalCount)) {
+    if (mainCount > supportingCount) {
+      return "Main";
+    }
+
+    if (supportingCount > mainCount) {
+      return "Supporting";
+    }
   }
 
   return "Mixed";
@@ -2363,7 +2396,7 @@ function applyMyListFilterToTable(table, activeStatuses) {
         matchCount > 0 &&
         matchCount < total
       ) {
-        countElement.textContent = `${matchCount} of ${total}`;
+        countElement.textContent = `${matchCount} (of ${total})`;
         labelElement.textContent = " appearances";
       } else {
         countElement.textContent = String(total);

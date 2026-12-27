@@ -51,6 +51,7 @@ const api = vm.runInContext(
   `({
     LONG_RUNNING_SUPPORTING_START_IDS,
     extractMalAnimeId,
+    classifyCharacter,
     filterCareerStartAppearances,
     formatRoleSummaryText,
     detectCareerGaps,
@@ -85,6 +86,17 @@ function appearance({
     dateSort,
     sourceOrder
   };
+}
+
+function roleAppearances(specs) {
+  return specs.map(([roleType, year], index) =>
+    appearance({
+      id: 700000 + index,
+      dateSort: year * 10000 + 101,
+      roleType,
+      sourceOrder: index
+    })
+  );
 }
 
 function lineText(line) {
@@ -134,6 +146,203 @@ test("role summary line includes total appearances, distinct roles, and classifi
     ),
     "1 appearance, in 1 distinct role → 1 Main / 0 Mixed / " +
     "0 Supporting (100% Main)"
+  );
+});
+
+test("classifies uniform, noisy, tied, and undated role histories", () => {
+  assert.equal(
+    api.classifyCharacter(roleAppearances([
+      ["Main", 2010],
+      ["Main", 2012],
+      ["Main", 2015]
+    ])),
+    "Main"
+  );
+  assert.equal(
+    api.classifyCharacter(roleAppearances([
+      ["Supporting", 2010],
+      ["Supporting", 2012],
+      ["Supporting", 2015]
+    ])),
+    "Supporting"
+  );
+  assert.equal(
+    api.classifyCharacter(roleAppearances([
+      ["Supporting", 2010],
+      ["Main", 2012],
+      ["Main", 2015]
+    ])),
+    "Main"
+  );
+  assert.equal(
+    api.classifyCharacter(roleAppearances([
+      ["Main", 2010],
+      ["Supporting", 2012],
+      ["Supporting", 2015]
+    ])),
+    "Supporting"
+  );
+  assert.equal(
+    api.classifyCharacter(roleAppearances([
+      ["Main", 2010],
+      ["Supporting", 2012]
+    ])),
+    "Mixed"
+  );
+
+  const undated = (roleType, count) =>
+    Array.from({ length: count }, (_, index) => ({
+      ...appearance({ id: 800000 + index, roleType }),
+      dateSort: 0
+    }));
+
+  assert.equal(
+    api.classifyCharacter([
+      ...undated("Main", 5),
+      ...undated("Supporting", 2)
+    ]),
+    "Main"
+  );
+  assert.equal(
+    api.classifyCharacter([
+      ...undated("Main", 10),
+      ...undated("Supporting", 10)
+    ]),
+    "Mixed"
+  );
+});
+
+test("keeps a main-series protagonist Main despite spin-off cameos", () => {
+  const fewCameos = roleAppearances([
+    ["Main", 2000],
+    ["Main", 2002],
+    ["Main", 2004],
+    ["Main", 2006],
+    ["Main", 2008],
+    ["Main", 2010],
+    ["Supporting", 2020],
+    ["Supporting", 2021]
+  ]);
+  assert.equal(api.classifyCharacter(fewCameos), "Main");
+
+  const withinNoiseShare = roleAppearances([
+    ...Array.from({ length: 10 }, (_, index) => [
+      "Main",
+      2000 + index
+    ]),
+    ["Supporting", 2020],
+    ["Supporting", 2021],
+    ["Supporting", 2022]
+  ]);
+  assert.equal(api.classifyCharacter(withinNoiseShare), "Main");
+});
+
+test("classifies starting-Main roles with a substantial Supporting chapter as Mixed", () => {
+  const substantialChapter = roleAppearances([
+    ...Array.from({ length: 10 }, (_, index) => [
+      "Main",
+      2000 + index
+    ]),
+    ["Supporting", 2020],
+    ["Supporting", 2021],
+    ["Supporting", 2022],
+    ["Supporting", 2023]
+  ]);
+  assert.equal(
+    api.classifyCharacter(substantialChapter),
+    "Mixed"
+  );
+
+  const reversedBalance = roleAppearances([
+    ...Array.from({ length: 10 }, (_, index) => [
+      "Main",
+      2000 + index
+    ]),
+    ...Array.from({ length: 8 }, (_, index) => [
+      "Supporting",
+      2015 + index
+    ])
+  ]);
+  assert.equal(
+    api.classifyCharacter(reversedBalance),
+    "Mixed"
+  );
+});
+
+test("promotes roles with a sustained later Main chapter after Supporting credits", () => {
+  const promoted = roleAppearances([
+    ...Array.from({ length: 20 }, (_, index) => [
+      "Supporting",
+      1999 + index
+    ]),
+    ["Main", 2020],
+    ["Main", 2021],
+    ["Main", 2022],
+    ["Main", 2023]
+  ]);
+  assert.equal(api.classifyCharacter(promoted), "Main");
+
+  const promotedWithLaterCameos = roleAppearances([
+    ...Array.from({ length: 20 }, (_, index) => [
+      "Supporting",
+      1999 + index
+    ]),
+    ["Main", 2020],
+    ["Main", 2021],
+    ["Main", 2022],
+    ["Main", 2023],
+    ["Main", 2024],
+    ["Supporting", 2025],
+    ["Supporting", 2026],
+    ["Supporting", 2027],
+    ["Supporting", 2028],
+    ["Supporting", 2029]
+  ]);
+  assert.equal(
+    api.classifyCharacter(promotedWithLaterCameos),
+    "Main"
+  );
+});
+
+test("does not promote on a short or isolated later Main run", () => {
+  const shortSpinOff = roleAppearances([
+    ...Array.from({ length: 20 }, (_, index) => [
+      "Supporting",
+      1999 + index
+    ]),
+    ["Main", 2020],
+    ["Main", 2021],
+    ["Main", 2022]
+  ]);
+  assert.equal(api.classifyCharacter(shortSpinOff), "Supporting");
+
+  const singleMain = roleAppearances([
+    ...Array.from({ length: 20 }, (_, index) => [
+      "Supporting",
+      1999 + index
+    ]),
+    ["Main", 2025]
+  ]);
+  assert.equal(api.classifyCharacter(singleMain), "Supporting");
+
+  const smallMainShare = roleAppearances([
+    ...Array.from({ length: 20 }, (_, index) => [
+      "Supporting",
+      1999 + index
+    ]),
+    ["Main", 2020],
+    ["Main", 2021],
+    ["Main", 2022],
+    ["Supporting", 2023],
+    ["Supporting", 2024],
+    ["Supporting", 2025],
+    ["Supporting", 2026],
+    ["Supporting", 2027],
+    ["Supporting", 2028]
+  ]);
+  assert.equal(
+    api.classifyCharacter(smallMainShare),
+    "Supporting"
   );
 });
 
@@ -213,6 +422,51 @@ test("hardcoded Main roles and non-hardcoded Supporting roles are not skipped", 
     ]).skippedCount,
     0
   );
+});
+
+test("career-start filtering uses entry-level roleType even for roles classified as Main", () => {
+  const earlySupporting = appearance({
+    id: 21,
+    dateSort: 19991020,
+    roleType: "Supporting"
+  });
+  const firstMain = appearance({
+    id: 888888,
+    dateSort: 20150401,
+    roleType: "Main"
+  });
+  const laterMain = appearance({
+    id: 888889,
+    dateSort: 20200401,
+    roleType: "Main"
+  });
+
+  const chronologicalRows = [
+    earlySupporting,
+    firstMain,
+    laterMain
+  ];
+
+  assert.equal(api.classifyCharacter(chronologicalRows), "Main");
+
+  const filtered = api.filterCareerStartAppearances(
+    chronologicalRows
+  );
+  assert.equal(filtered.skippedCount, 1);
+  assert.deepEqual(filtered.reliableRows, [
+    firstMain,
+    laterMain
+  ]);
+
+  const milestones = api.computeCareerMilestones([
+    laterMain,
+    earlySupporting,
+    firstMain
+  ]);
+  assert.equal(milestones.skippedEarlySupportingCount, 1);
+  assert.equal(milestones.careerStartUncertain, false);
+  assert.equal(milestones.firstRole, firstMain);
+  assert.equal(milestones.firstMainRole, firstMain);
 });
 
 test("filtering handles missing role types defensively", () => {
