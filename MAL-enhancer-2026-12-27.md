@@ -168,10 +168,12 @@ Distribution:
 - GitHub Release XPI assets.
 - Validated automatic updates.
 - Per-release-asset download counts.
+  
+-----------
 
 # Additional technical considerations
 
-The rest of this file documents the technical choices made for the existing features, the known tradeoffs and limitations, and other options that have been considered or could be implemented in the feature, with one section per feature.
+The rest of this file documents the technical choices made for the existing features, the known tradeoffs and limitations, and other options that have been considered or could be implemented in the future, with one section per feature.
 
 ========================================
 DESKTOP UI REDESIGN PRINCIPLES (v1.4)
@@ -285,7 +287,7 @@ Implemented approach:
 - Promotion is detected as follow:
   - dated appearances are sorted chronologically
   - from the first Main appearance onward, mainRatio is the fraction of Main appearances 
-  - "Main" requires at least 3 Main appearances overall,a mainRatio >= 1/2 in the later slice, and a mainRatio >= 15% in the overall role.
+  - "Main" requires at least 3 Main appearances overall, a mainRatio >= 1/2 in the later slice, and a mainRatio >= 15% in the overall role.
 - Noise is detected as follow: minority type <= 2 OR <= 25% of overal role
 - The resulting classification is stored on each grouped role and used as follow:
   - role.classification (role-level): summary counts and % Main (sources/content.js:2177-2201), Role checkboxes/radio ordering and sorting (sources/content.js:1779-1857, sources/content.js:2819-2820).
@@ -396,6 +398,8 @@ Medium priority:
     - Whole career.
     - Last X years, with the time window still undecided.
     - Peak period, with period length and calculation method still undecided.
+  - Use an histogram/timeline?
+- [ ] Re-evaluate the "anomaly detection" parameters. 24 months instead of 12?
 - [ ] Consider public AMO publication.
 - [ ] More sophisticated long-list interaction beyond the V1.5 redesign, if practical use demonstrates a need. Potentially hi-jack/re-use MAL's native sort menu.
 
@@ -406,23 +410,19 @@ Bug / edge case:
 - Accepted franchise-detection limitations:
   - Dangling stop words or instance qualifiers.
   - Unusual title relationships such as .hack//G.U.
-- Mobile franchise detection remains weaker in difficult cases because the mobile DOM lacks chronological metadata.
 - Continue monitoring incomplete-date behavior as MAL updates unreleased entries.
 - Improve the career-start date heuristic for long-running series.
   - Current V1.4.5 behavior completely skips filtered leading Supporting credits.
   - Consider counting such credits using the series end date when that end date falls before the next appearance.
   - Consider using the series mid-point as an expected-date heuristic, accepting that it requires an end date and is less conservative than the end-date rule.
-- Revisit Main/Supporting classification for Mixed roles. Maybe consider a second-pass after the current rules?? :
-  - Supporting / Total > 0.75: Supporting.
-  - Main / Total > 0.5: Main.
-  - Otherwise retain Mixed.
+
 
 Low priority:
 - [ ] Investigate cross-device sorting-indicator spacing differences.
   - Likely causes: inherited font metrics, browser zoom, OS scaling, theme rules, or font fallback.
 - [ ] Reuse MAL styling more closely where a specific improvement justifies the work.
 - [ ] Expand automated test coverage beyond the current career-start and rendering tests.
-
+- Mobile franchise detection remains weaker in difficult cases because the mobile DOM lacks chronological metadata.
 
 ========================================
 (INDEFINITELY) DEFERRED IDEAS
